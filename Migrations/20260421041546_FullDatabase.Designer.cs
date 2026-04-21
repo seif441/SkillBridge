@@ -12,8 +12,8 @@ using SkillBridge.Data;
 namespace SkillBridge.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260420182624_Cat-Order=Message")]
-    partial class CatOrderMessage
+    [Migration("20260421041546_FullDatabase")]
+    partial class FullDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,53 @@ namespace SkillBridge.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getutcdate())");
+
+                    b.Property<DateOnly?>("Deadline")
+                        .HasColumnType("date");
+
+                    b.Property<string>("RequirementsNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Pending");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "ClientId", "Status" }, "IX_Orders_Client");
+
+                    b.HasIndex(new[] { "ServiceId", "Status" }, "IX_Orders_Service");
+
+                    b.ToTable("Orders");
+                });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Admin", b =>
                 {
@@ -112,7 +159,40 @@ namespace SkillBridge.Migrations
 
                     b.HasIndex("SenderId");
 
-                    b.ToTable("Message");
+                    b.ToTable("Messages");
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Rating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getutcdate())");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Score")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "OrderId" }, "IX_Ratings_Order");
+
+                    b.HasIndex(new[] { "OrderId" }, "UQ_Ratings_Order")
+                        .IsUnique();
+
+                    b.ToTable("Ratings");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>
@@ -168,9 +248,9 @@ namespace SkillBridge.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex(new[] { "CategoryId", "Status", "Price" }, "IX_Services_Category");
 
-                    b.HasIndex("ServiceProviderId");
+                    b.HasIndex(new[] { "ServiceProviderId", "Status" }, "IX_Services_Provider");
 
                     b.ToTable("Services");
                 });
@@ -255,6 +335,38 @@ namespace SkillBridge.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "Admin@SkillBridge.com",
+                            FirstName = "Admin",
+                            LastName = "User",
+                            Password = "Admin@123",
+                            Role = 1,
+                            UpdatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        });
+                });
+
+            modelBuilder.Entity("Order", b =>
+                {
+                    b.HasOne("SkillBridge.Domain.Models.Client", "Client")
+                        .WithMany("Orders")
+                        .HasForeignKey("ClientId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Orders_Client");
+
+                    b.HasOne("SkillBridge.Domain.Models.Service", "Service")
+                        .WithMany("Orders")
+                        .HasForeignKey("ServiceId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Orders_Service");
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Service");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Admin", b =>
@@ -298,6 +410,17 @@ namespace SkillBridge.Migrations
                     b.Navigation("Sender");
                 });
 
+            modelBuilder.Entity("SkillBridge.Domain.Models.Rating", b =>
+                {
+                    b.HasOne("Order", "Order")
+                        .WithOne("Rating")
+                        .HasForeignKey("SkillBridge.Domain.Models.Rating", "OrderId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Ratings_Order");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>
                 {
                     b.HasOne("SkillBridge.Domain.Models.Category", "Category")
@@ -327,9 +450,24 @@ namespace SkillBridge.Migrations
                     b.Navigation("user");
                 });
 
+            modelBuilder.Entity("Order", b =>
+                {
+                    b.Navigation("Rating");
+                });
+
             modelBuilder.Entity("SkillBridge.Domain.Models.Category", b =>
                 {
                     b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Service_Provider", b =>

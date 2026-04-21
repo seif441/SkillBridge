@@ -14,6 +14,7 @@ namespace SkillBridge.Domain.Models
 
         [MaxLength(25)]
         public string LastName { get; set; } = string.Empty;
+        public string Fullname {  get; set; } = string.Empty;
 
         [Required, EmailAddress]
         public string Email { get; set; } = string.Empty;

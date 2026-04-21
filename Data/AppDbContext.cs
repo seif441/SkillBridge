@@ -28,6 +28,8 @@ namespace SkillBridge.Data
                 entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.Property(e => e.FirstName).HasMaxLength(25);
                 entity.Property(e => e.LastName).HasMaxLength(25);
+                entity.Property(e => e.Fullname).HasMaxLength(50)
+                .HasComputedColumnSql("[FirstName] + ' ' + [LastName]", stored: true);
                 entity.Property(e => e.Password).HasMaxLength(512);
                 entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.HasOne(u => u.Client)
@@ -39,6 +41,17 @@ namespace SkillBridge.Data
                 entity.HasOne(u => u.ServiceProvider)
                 .WithOne(sp => sp.user)
                 .HasForeignKey<Service_Provider>(sp => sp.Id);
+                entity.HasData(
+                new User
+                {
+                    Id = 1,
+                    FirstName = "Admin",
+                    LastName = "User",
+                    Email = "Admin@SkillBridge.com",
+                    Password = "Admin@123",
+                    Role = UserRole.Admin
+                });
+
             });
 
 
