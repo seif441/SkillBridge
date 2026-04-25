@@ -77,6 +77,12 @@ namespace SkillBridge.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Admins");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1
+                        });
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Category", b =>
@@ -348,7 +354,7 @@ namespace SkillBridge.Migrations
                             FirstName = "Admin",
                             Fullname = "",
                             LastName = "User",
-                            Password = "Admin@123",
+                            Password = "AQAAAAIAAYagAAAAEKjDOX/erJ1SZuCURJS6eLh7XJ0U0DqLWu8tx/K7wRxypAUdt+jg2DaIPLNpGqFYag==",
                             Role = 1,
                             UpdatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });

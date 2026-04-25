@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SkillBridge.Domain.Models;
 using SkillBridge.Domain.Enums;
 
@@ -41,22 +41,26 @@ namespace SkillBridge.Data
                 entity.HasOne(u => u.ServiceProvider)
                 .WithOne(sp => sp.user)
                 .HasForeignKey<Service_Provider>(sp => sp.Id);
-                entity.HasData(
-                new User
+                var adminUser = new User
                 {
                     Id = 1,
                     FirstName = "Admin",
                     LastName = "User",
                     Email = "Admin@SkillBridge.com",
-                    Password = "Admin@123",
+                    Password = "AQAAAAIAAYagAAAAEKjDOX/erJ1SZuCURJS6eLh7XJ0U0DqLWu8tx/K7wRxypAUdt+jg2DaIPLNpGqFYag==",
                     Role = UserRole.Admin
-                });
+                };
+
+                entity.HasData(adminUser);
 
             });
 
 
             modelBuilder.Entity<Admin>(entity =>
-                entity.Property(e => e.Id).ValueGeneratedNever());
+            {
+                entity.Property(e => e.Id).ValueGeneratedNever();
+                entity.HasData(new Admin { Id = 1 });
+            });
 
             modelBuilder.Entity<Service_Provider>(entity =>
             {

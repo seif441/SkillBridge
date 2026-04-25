@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SkillBridge.Domain.Models
 {
-    public class User
+    public class User 
     {
         [Key]
         public int Id { get; set; }

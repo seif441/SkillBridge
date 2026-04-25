@@ -1,5 +1,4 @@
-﻿using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc.ActionConstraints;
+using System.Threading.Tasks;
 using SkillBridge.Domain.Models;
 
 namespace SkillBridge.Domain.Interfaces.IRepository
@@ -8,7 +7,7 @@ namespace SkillBridge.Domain.Interfaces.IRepository
     {
         Task AddUserAsync(User user);
         Task UpdateUserAsync(User user);
-        Task<User> GetByEmailAsync(string email);
-        Task<bool> ExistsAsync(string Email);
+        Task<User?> GetByEmailAsync(string email);
+        Task<bool> ExistsAsync(string email);
     }
 }
