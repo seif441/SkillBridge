@@ -4,8 +4,6 @@
     {
         Pending,
         Active,
-        Inactive,
-        Completed,
-        Cancelled
+        Inactive
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SkillBridge.Domain.Enums;
 
 namespace SkillBridge.Domain.Models;
-public class Service_Provider
+public class Provider
 {
     public int Id { get; set; }
     public string Bio { get; set; }

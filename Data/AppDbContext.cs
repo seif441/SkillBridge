@@ -12,7 +12,7 @@ namespace SkillBridge.Data
         }
         public DbSet<User> Users { get; set; }
         public DbSet<Admin> Admins { get; set; }
-        public DbSet<Service_Provider> ServiceProviders { get; set; }
+        public DbSet<Provider> ServiceProviders { get; set; }
         public DbSet<Client> Clients { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Category> Categories { get; set; }
@@ -40,7 +40,7 @@ namespace SkillBridge.Data
                 .HasForeignKey<Admin>(a => a.Id);
                 entity.HasOne(u => u.ServiceProvider)
                 .WithOne(sp => sp.user)
-                .HasForeignKey<Service_Provider>(sp => sp.Id);
+                .HasForeignKey<Provider>(sp => sp.Id);
                 var adminUser = new User
                 {
                     Id = 1,
@@ -62,7 +62,7 @@ namespace SkillBridge.Data
                 entity.HasData(new Admin { Id = 1 });
             });
 
-            modelBuilder.Entity<Service_Provider>(entity =>
+            modelBuilder.Entity<Provider>(entity =>
             {
                 entity.Property(e => e.Id).ValueGeneratedNever();
                 entity.Property(e => e.Bio).HasMaxLength(1000);
@@ -110,6 +110,8 @@ namespace SkillBridge.Data
                     .HasConversion<string>()
                     .HasMaxLength(20)
                     .HasDefaultValue(ServiceStatus.Pending);
+
+
             });
 
             modelBuilder.Entity<Message>(entity =>

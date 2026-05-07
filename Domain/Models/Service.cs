@@ -24,7 +24,7 @@ namespace SkillBridge.Domain.Models
         [ForeignKey("ServiceProvider")]
         public int ServiceProviderId { get; set; }
         public virtual Category? Category { get; set; }
-        public virtual Service_Provider ServiceProvider { get; set; }
+        public virtual Provider ServiceProvider { get; set; }
         public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
     }
 }

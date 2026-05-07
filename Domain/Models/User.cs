@@ -24,7 +24,7 @@ namespace SkillBridge.Domain.Models
 
         public UserRole Role { get; set; }
         public Admin? Admin { get; set; }
-        public Service_Provider? ServiceProvider { get; set; }
+        public Provider? ServiceProvider { get; set; }
         public Client? Client { get; set; }
     }
 }

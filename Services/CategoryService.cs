@@ -1,14 +1,15 @@
 ﻿using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
+using SkillBridge.Domain.Models;
 using SkillBridge.Repositories;
 
 namespace SkillBridge.Services
 {
     public class CategoryService : ICategoryService
     {
-        private readonly ICategoryRepository _repo;
-        public CategoryService(ICategoryRepository repo)
+        private readonly IRepository<Category> _repo;
+        public CategoryService(IRepository<Category> repo)
         {
             _repo = repo;
         }
@@ -26,7 +27,7 @@ namespace SkillBridge.Services
 
         public async Task<CategoryDto?> GetByIdAsync(int id)
         {
-            var cat = await _repo.GetCategoryByIdAsync(id);
+            var cat = await _repo.GetByIdAsync(id);
             if (cat == null)
                 return null;
             return new CategoryDto
@@ -39,23 +40,26 @@ namespace SkillBridge.Services
 
         public async Task CreateAsync(CategoryDto dto)
         {
-            var Category = new Domain.Models.Category
+            var Category = new Category
             {
                 Name = dto.Name,
                 Slug = dto.Slug,
                 IconUrl = dto.IconUrl
             };
-            await _repo.AddCategoryAsync(Category);
+            await _repo.AddAsync(Category);
         }
 
         public async Task DeleteAsync(int id)
         {
-            await _repo.DeleteCategoryAsync(id);
+            var cat = await _repo.GetByIdAsync(id);
+            if (cat == null)
+                throw new Exception("Category not found");
+            await _repo.DeleteAsync(cat);
         }
 
         public async Task UpdateAsync(int id, CategoryDto dto)
         {
-            var category = await _repo.GetCategoryByIdAsync(id);
+            var category = await _repo.GetByIdAsync(id);
 
             if (category == null)
                 throw new Exception("Category not found");
@@ -64,12 +68,15 @@ namespace SkillBridge.Services
             category.Slug = dto.Slug;
             category.IconUrl = dto.IconUrl;
 
-            await _repo.UpdateCategoryAsync(category);
+            await _repo.UpdateAsync(category);
         }
 
         public async Task<List<CategoryWithServicesDto>> GetAllWithServicesAsync()
         {
-            var categories = await _repo.GetAllWithServicesAsync();
+            var categories = await _repo.GetAllAsyncInclude(
+                null,
+                c => c.Services
+                );
 
             return categories.Select(c => new CategoryWithServicesDto
             {
@@ -88,7 +95,10 @@ namespace SkillBridge.Services
 
         public async Task<CategoryWithServicesDto?> GetByIdWithServicesAsync(int id)
         {
-            var c = await _repo.GetByIdWithServicesAsync(id);
+            var c = await _repo.GetOneAsyncInclude(
+                c => c.CategoryId == id,
+                c => c.Services
+                );
 
             if (c == null) return null;
 

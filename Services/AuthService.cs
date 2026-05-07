@@ -65,7 +65,7 @@ namespace SkillBridge.Services
                 LastName = dto.LastName,
                 Email = dto.Email,
                 Role = UserRole.ServiceProvider,
-                ServiceProvider = new Service_Provider 
+                ServiceProvider = new Provider 
                 { 
                     Bio = dto.Bio,
                     PortfolioUrl = dto.PortfolioUrl
