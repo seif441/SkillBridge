@@ -1,10 +1,7 @@
 ﻿namespace SkillBridge.Domain.Models
 {
-    public class Client
+    public class Client : User
     {
-        public int Id { get; set; }
-
-        public virtual User user { get; set; } = null!;
         public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
     }
 

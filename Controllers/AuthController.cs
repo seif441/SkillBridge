@@ -15,37 +15,31 @@ namespace SkillBridge.Controllers
             _authService = authService;
         }
 
-        [HttpPost("register/client")]
-        public async Task<IActionResult> RegisterClient(RegisterClientDto dto)
-        {
-            var result = await _authService.RegisterClientAsync(dto);
-            if (!result.IsSuccess)
-            {
-                return BadRequest(result);
-            }
-            return Ok(result);
-        }
-
-        [HttpPost("register/service-provider")]
-        public async Task<IActionResult> RegisterServiceProvider(RegisterServiceProviderDto dto)
-        {
-            var result = await _authService.RegisterServiceProviderAsync(dto);
-            if (!result.IsSuccess)
-            {
-                return BadRequest(result);
-            }
-            return Ok(result);
-        }
-
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDto dto)
+        public async Task<IActionResult> Login(LoginDto loginDto)
         {
-            var result = await _authService.LoginAsync(dto);
-            if (!result.IsSuccess)
-            {
-                return Unauthorized(result);
-            }
-            return Ok(result);
+            var response = await _authService.Login(loginDto);
+            if (response == null) return Unauthorized("Invalid Email or Password");
+
+            return Ok(response);
+        }
+
+        [HttpPost("register/provider")]
+        public async Task<IActionResult> RegisterProvider(RegisterServiceProviderDto dto)
+        {
+            if (await _authService.UserExists(dto.Email)) return BadRequest("Email exists");
+
+            var response = await _authService.RegisterProvider(dto);
+            return Ok(response);
+        }
+
+        [HttpPost("register/client")]
+        public async Task<IActionResult> RegisterClient(RegisterDto dto)
+        {
+            if (await _authService.UserExists(dto.Email)) return BadRequest("Email exists");
+
+            var response = await _authService.RegisterClient(dto);
+            return Ok(response);
         }
     }
 }

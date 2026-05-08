@@ -30,43 +30,22 @@ namespace SkillBridge.Data
                 entity.Property(e => e.LastName).HasMaxLength(25);
                 entity.Property(e => e.Fullname).HasMaxLength(50)
                 .HasComputedColumnSql("[FirstName] + ' ' + [LastName]", stored: true);
-                entity.Property(e => e.Password).HasMaxLength(512);
+                entity.Property(e => e.PasswordHash).HasMaxLength(512);
+                entity.Property(e => e.PasswordSalt).HasMaxLength(512);
                 entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getutcdate())");
-                entity.HasOne(u => u.Client)
-                .WithOne(c => c.user)
-                .HasForeignKey<Client>(c => c.Id);
-                entity.HasOne(u => u.Admin)
-                .WithOne(a => a.user)
-                .HasForeignKey<Admin>(a => a.Id);
-                entity.HasOne(u => u.ServiceProvider)
-                .WithOne(sp => sp.user)
-                .HasForeignKey<Provider>(sp => sp.Id);
-                var adminUser = new User
-                {
-                    Id = 1,
-                    FirstName = "Admin",
-                    LastName = "User",
-                    Email = "Admin@SkillBridge.com",
-                    Password = "AQAAAAIAAYagAAAAEKjDOX/erJ1SZuCURJS6eLh7XJ0U0DqLWu8tx/K7wRxypAUdt+jg2DaIPLNpGqFYag==",
-                    Role = UserRole.Admin
-                };
-
-                entity.HasData(adminUser);
+                entity.HasDiscriminator<UserRole>("Role")
+                        .HasValue<Admin>(UserRole.Admin)
+                        .HasValue<Provider>(UserRole.ServiceProvider)
+                        .HasValue<Client>(UserRole.Client);
 
             });
 
 
-            modelBuilder.Entity<Admin>(entity =>
-            {
-                entity.Property(e => e.Id).ValueGeneratedNever();
-                entity.HasData(new Admin { Id = 1 });
-            });
+
 
             modelBuilder.Entity<Provider>(entity =>
             {
-                entity.Property(e => e.Id).ValueGeneratedNever();
                 entity.Property(e => e.Bio).HasMaxLength(1000);
-                entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.Property(e => e.PortfolioUrl).HasMaxLength(500);
                 entity.Property(e => e.TotalEarnings).HasColumnType("decimal(18, 2)");
                 entity.Property(e => e.Status)
@@ -75,9 +54,6 @@ namespace SkillBridge.Data
                     .HasDefaultValue(SPStatus.Pending);
             });
 
-            modelBuilder.Entity<Client>(entity => {
-                entity.Property(e => e.Id).ValueGeneratedNever();
-            });
 
             modelBuilder.Entity<Category>(entity =>
             {

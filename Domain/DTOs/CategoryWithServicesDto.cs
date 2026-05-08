@@ -3,9 +3,9 @@
     public class CategoryWithServicesDto
     {
         public int CategoryId { get; set; }
-        public string Name { get; set; }
-        public string Slug { get; set; }
+        public required string Name { get; set; }
+        public required string Slug { get; set; }
 
-        public List<ServiceInCategoryDto> Services { get; set; }
+        public required List<ServiceInCategoryDto> Services { get; set; }
     }
 }

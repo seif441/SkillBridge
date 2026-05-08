@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using SkillBridge.Domain.DTOs.Auth;
 using SkillBridge.Domain.Enums;
@@ -14,169 +12,92 @@ namespace SkillBridge.Services
 {
     public class AuthService : IAuthService
     {
-        private readonly IUserRepository _userRepository;
-        private readonly IConfiguration _configuration;
-        private readonly PasswordHasher<User> _passwordHasher;
+        private readonly IAuthRepository _repo;
+        private readonly IConfiguration _config;
 
-        public AuthService(IUserRepository userRepository, IConfiguration configuration)
+        public AuthService(IAuthRepository repo, IConfiguration config)
         {
-            _userRepository = userRepository;
-            _configuration = configuration;
-            _passwordHasher = new PasswordHasher<User>();
+            _repo = repo;
+            _config = config;
         }
 
-        public async Task<AuthResponseDto> RegisterClientAsync(RegisterClientDto dto)
-        {
-            if (await _userRepository.ExistsAsync(dto.Email))
-            {
-                return new AuthResponseDto
-                {
-                    IsSuccess = false,
-                    Message = "Email already in use."
-                };
-            }
+        public async Task<bool> UserExists(string email) => await _repo.UserExists(email);
 
-            var user = new User
+        public async Task<AuthResponseDto> RegisterProvider(RegisterServiceProviderDto dto)
+        {
+            var provider = new Provider
             {
+                Email = dto.Email.ToLower(),
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
-                Email = dto.Email,
-                Role = UserRole.Client,
-                Client = new Client()
-            };
-
-            return await CompleteRegistrationAsync(user, dto.Password);
-        }
-
-        public async Task<AuthResponseDto> RegisterServiceProviderAsync(RegisterServiceProviderDto dto)
-        {
-            if (await _userRepository.ExistsAsync(dto.Email))
-            {
-                return new AuthResponseDto
-                {
-                    IsSuccess = false,
-                    Message = "Email already in use."
-                };
-            }
-
-            var user = new User
-            {
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
+                Bio = dto.Bio,
+                PortfolioUrl = dto.PortfolioUrl,
                 Role = UserRole.ServiceProvider,
-                ServiceProvider = new Provider 
-                { 
-                    Bio = dto.Bio,
-                    PortfolioUrl = dto.PortfolioUrl
-                }
+                Status = SPStatus.Pending
             };
 
-            return await CompleteRegistrationAsync(user, dto.Password);
+            var createdUser = await _repo.Register(provider, dto.Password);
+            return PrepareAuthResponse(createdUser);
         }
 
-        private async Task<AuthResponseDto> CompleteRegistrationAsync(User user, string password)
+        public async Task<AuthResponseDto> RegisterClient(RegisterDto dto)
         {
-            user.Password = _passwordHasher.HashPassword(user, password);
-            await _userRepository.AddUserAsync(user);
+            var client = new Client
+            {
+                Email = dto.Email.ToLower(),
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Role = UserRole.Client
+            };
 
-            var token = GenerateJwtToken(user);
+            var createdUser = await _repo.Register(client, dto.Password);
+            return PrepareAuthResponse(createdUser);
+        }
 
+        public async Task<AuthResponseDto> Login(LoginDto dto)
+        {
+            var user = await _repo.Login(dto.Email.ToLower(), dto.Password);
+            if (user == null) return null!;
+
+            return PrepareAuthResponse(user);
+        }
+
+        private AuthResponseDto PrepareAuthResponse(User user)
+        {
             return new AuthResponseDto
             {
-                IsSuccess = true,
-                Message = "User registered successfully",
-                Token = token,
-                UserDetails = new UserDetailsDto
-                {
-                    Id = user.Id,
-                    Fullname = $"{user.FirstName} {user.LastName}",
-                    Email = user.Email,
-                    Role = user.Role
-                }
+                Token = CreateToken(user),
+                Email = user.Email,
+                Role = user.Role.ToString()
             };
         }
 
-        public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
+        private string CreateToken(User user)
         {
-            var user = await _userRepository.GetByEmailAsync(dto.Email);
-
-            if (user == null)
+            var claims = new List<Claim>
             {
-                return new AuthResponseDto
-                {
-                    IsSuccess = false,
-                    Message = "Invalid email or password."
-                };
-            }
-
-            PasswordVerificationResult result;
-            try
-            {
-                result = _passwordHasher.VerifyHashedPassword(user, user.Password, dto.Password);
-            }
-            catch (FormatException)
-            {
-                // Fallback: If the password in the database is not hashed (e.g., from before we added hashing),
-                // we catch the FormatException and do a plain-text comparison.
-                if (user.Password == dto.Password)
-                {
-                    result = PasswordVerificationResult.Success;
-                }
-                else
-                {
-                    result = PasswordVerificationResult.Failed;
-                }
-            }
-
-            if (result == PasswordVerificationResult.Failed)
-            {
-                return new AuthResponseDto
-                {
-                    IsSuccess = false,
-                    Message = "Invalid email or password."
-                };
-            }
-
-            var token = GenerateJwtToken(user);
-
-            return new AuthResponseDto
-            {
-                IsSuccess = true,
-                Message = "Login successful",
-                Token = token,
-                UserDetails = new UserDetailsDto
-                {
-                    Id = user.Id,
-                    Fullname = user.Fullname,
-                    Email = user.Email,
-                    Role = user.Role
-                }
-            };
-        }
-
-        private string GenerateJwtToken(User user)
-        {
-            var keyStr = _configuration["JWT:SecretKey"];
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyStr!));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var claims = new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Name, user.Fullname),
                 new Claim(ClaimTypes.Role, user.Role.ToString())
             };
 
-            var token = new JwtSecurityToken(
-                issuer: _configuration["JWT:issuer"],
-                audience: _configuration["JWT:audience"],
-                claims: claims,
-                expires: DateTime.UtcNow.AddDays(7),
-                signingCredentials: creds
-            );
+            var key = new SymmetricSecurityKey(Encoding.UTF8
+                .GetBytes(_config.GetSection("AppSettings:Token").Value!));
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512Signature);
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.Now.AddDays(1),
+                SigningCredentials = creds
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+
+            return tokenHandler.WriteToken(token);
         }
     }
 }

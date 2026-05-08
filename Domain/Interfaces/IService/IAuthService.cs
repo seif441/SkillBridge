@@ -5,8 +5,9 @@ namespace SkillBridge.Domain.Interfaces.IService
 {
     public interface IAuthService
     {
-        Task<AuthResponseDto> RegisterClientAsync(RegisterClientDto dto);
-        Task<AuthResponseDto> RegisterServiceProviderAsync(RegisterServiceProviderDto dto);
-        Task<AuthResponseDto> LoginAsync(LoginDto dto);
+        Task<bool> UserExists(string email);
+        Task<AuthResponseDto> RegisterProvider(RegisterServiceProviderDto dto);
+        Task<AuthResponseDto> RegisterClient(RegisterDto dto);
+        Task<AuthResponseDto> Login(LoginDto dto);
     }
 }

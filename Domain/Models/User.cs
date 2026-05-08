@@ -1,10 +1,10 @@
-﻿using SkillBridge.Domain.Enums;
+using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace SkillBridge.Domain.Models
 {
-    public class User 
+    public abstract class User 
     {
         [Key]
         public int Id { get; set; }
@@ -18,13 +18,11 @@ namespace SkillBridge.Domain.Models
 
         [Required, EmailAddress]
         public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
+        public byte[]? PasswordHash { get; set; }
+        public byte[]? PasswordSalt { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
         public UserRole Role { get; set; }
-        public Admin? Admin { get; set; }
-        public Provider? ServiceProvider { get; set; }
-        public Client? Client { get; set; }
     }
 }

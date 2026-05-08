@@ -12,8 +12,8 @@ using SkillBridge.Data;
 namespace SkillBridge.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260426175913_status_edit")]
-    partial class status_edit
+    [Migration("20260507213258_initial")]
+    partial class initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -72,22 +72,6 @@ namespace SkillBridge.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("SkillBridge.Domain.Models.Admin", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Admins");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1
-                        });
-                });
-
             modelBuilder.Entity("SkillBridge.Domain.Models.Category", b =>
                 {
                     b.Property<int>("CategoryId")
@@ -116,16 +100,6 @@ namespace SkillBridge.Migrations
                         .IsUnique();
 
                     b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Clients");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Message", b =>
@@ -166,40 +140,6 @@ namespace SkillBridge.Migrations
                     b.HasIndex("SenderId");
 
                     b.ToTable("Messages");
-                });
-
-            modelBuilder.Entity("SkillBridge.Domain.Models.Provider", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Bio")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("(getutcdate())");
-
-                    b.Property<string>("PortfolioUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)")
-                        .HasDefaultValue("Pending");
-
-                    b.Property<decimal>("TotalEarnings")
-                        .HasColumnType("decimal(18, 2)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ServiceProviders");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Rating", b =>
@@ -328,10 +268,13 @@ namespace SkillBridge.Migrations
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
-                    b.Property<string>("Password")
-                        .IsRequired()
+                    b.Property<byte[]>("PasswordHash")
                         .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
+                        .HasColumnType("varbinary(512)");
+
+                    b.Property<byte[]>("PasswordSalt")
+                        .HasMaxLength(512)
+                        .HasColumnType("varbinary(512)");
 
                     b.Property<int>("Role")
                         .HasColumnType("int");
@@ -348,19 +291,49 @@ namespace SkillBridge.Migrations
 
                     b.ToTable("Users");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "Admin@SkillBridge.com",
-                            FirstName = "Admin",
-                            Fullname = "",
-                            LastName = "User",
-                            Password = "AQAAAAIAAYagAAAAEKjDOX/erJ1SZuCURJS6eLh7XJ0U0DqLWu8tx/K7wRxypAUdt+jg2DaIPLNpGqFYag==",
-                            Role = 1,
-                            UpdatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                        });
+                    b.HasDiscriminator<int>("Role");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Admin", b =>
+                {
+                    b.HasBaseType("SkillBridge.Domain.Models.User");
+
+                    b.HasDiscriminator().HasValue(1);
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>
+                {
+                    b.HasBaseType("SkillBridge.Domain.Models.User");
+
+                    b.HasDiscriminator().HasValue(3);
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Provider", b =>
+                {
+                    b.HasBaseType("SkillBridge.Domain.Models.User");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("PortfolioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Pending");
+
+                    b.Property<decimal>("TotalEarnings")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.HasDiscriminator().HasValue(2);
                 });
 
             modelBuilder.Entity("Order", b =>
@@ -382,28 +355,6 @@ namespace SkillBridge.Migrations
                     b.Navigation("Service");
                 });
 
-            modelBuilder.Entity("SkillBridge.Domain.Models.Admin", b =>
-                {
-                    b.HasOne("SkillBridge.Domain.Models.User", "user")
-                        .WithOne("Admin")
-                        .HasForeignKey("SkillBridge.Domain.Models.Admin", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("user");
-                });
-
-            modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>
-                {
-                    b.HasOne("SkillBridge.Domain.Models.User", "user")
-                        .WithOne("Client")
-                        .HasForeignKey("SkillBridge.Domain.Models.Client", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("user");
-                });
-
             modelBuilder.Entity("SkillBridge.Domain.Models.Message", b =>
                 {
                     b.HasOne("SkillBridge.Domain.Models.User", "Reciever")
@@ -421,17 +372,6 @@ namespace SkillBridge.Migrations
                     b.Navigation("Reciever");
 
                     b.Navigation("Sender");
-                });
-
-            modelBuilder.Entity("SkillBridge.Domain.Models.Provider", b =>
-                {
-                    b.HasOne("SkillBridge.Domain.Models.User", "user")
-                        .WithOne("ServiceProvider")
-                        .HasForeignKey("SkillBridge.Domain.Models.Provider", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("user");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Rating", b =>
@@ -473,6 +413,11 @@ namespace SkillBridge.Migrations
                     b.Navigation("Services");
                 });
 
+            modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
             modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>
                 {
                     b.Navigation("Orders");
@@ -481,20 +426,6 @@ namespace SkillBridge.Migrations
             modelBuilder.Entity("SkillBridge.Domain.Models.Provider", b =>
                 {
                     b.Navigation("Services");
-                });
-
-            modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>
-                {
-                    b.Navigation("Orders");
-                });
-
-            modelBuilder.Entity("SkillBridge.Domain.Models.User", b =>
-                {
-                    b.Navigation("Admin");
-
-                    b.Navigation("Client");
-
-                    b.Navigation("ServiceProvider");
                 });
 #pragma warning restore 612, 618
         }
