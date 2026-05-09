@@ -1,154 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CategoryCard from '../../components/services/CategoryCard';
 import ServiceCard from '../../components/services/ServiceCard';
 import Button from '../../components/common/Button';
 import heroImg from '../../assets/hero-illustration.png';
+import { categories as mockCategories, featuredServices, steps } from '../../data/mockData';
 
-/* ── Mock Data ── */
-const categories = [
-  {
-    icon: '💻',
-    title: 'Web Development',
-    description: 'Custom websites, web apps, and e-commerce solutions built with modern technologies.',
-    count: 1240,
-  },
-  {
-    icon: '🎨',
-    title: 'Graphic Design',
-    description: 'Logos, branding, illustrations, and visual content that capture your brand identity.',
-    count: 890,
-  },
-  {
-    icon: '🎬',
-    title: 'Video Editing',
-    description: 'Professional video production, motion graphics, and post-production services.',
-    count: 650,
-  },
-  {
-    icon: '🤖',
-    title: 'AI & Machine Learning',
-    description: 'Intelligent solutions, data analysis, NLP, and predictive models for your business.',
-    count: 430,
-  },
-  {
-    icon: '📱',
-    title: 'Mobile Apps',
-    description: 'Native and cross-platform mobile applications for iOS and Android devices.',
-    count: 780,
-  },
-  {
-    icon: '✏️',
-    title: 'UI/UX Design',
-    description: 'User research, wireframing, prototyping, and design systems that delight users.',
-    count: 960,
-  },
-];
-
-const featuredServices = [
-  {
-    id: 1,
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-    title: 'Full-Stack Web Application Development',
-    provider: 'Alex Morgan',
-    providerInitials: 'AM',
-    rating: 4.9,
-    reviewCount: 214,
-    price: 85,
-    description: 'End-to-end web app development using React, Node.js, and cloud infrastructure with CI/CD pipelines.',
-    badge: 'Top Rated',
-  },
-  {
-    id: 2,
-    image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=400&fit=crop',
-    title: 'Brand Identity & Logo Design Package',
-    provider: 'Sara Chen',
-    providerInitials: 'SC',
-    rating: 4.8,
-    reviewCount: 187,
-    price: 65,
-    description: 'Complete brand identity including logo, color palette, typography, and brand guidelines document.',
-    badge: 'Featured',
-  },
-  {
-    id: 3,
-    image: 'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=600&h=400&fit=crop',
-    title: 'Cinematic Video Editing & Color Grading',
-    provider: 'James Rivera',
-    providerInitials: 'JR',
-    rating: 4.7,
-    reviewCount: 142,
-    price: 70,
-    description: 'Professional video editing with color grading, sound design, and motion graphics for any project.',
-    badge: null,
-  },
-  {
-    id: 4,
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop',
-    title: 'Custom AI Chatbot & NLP Solutions',
-    provider: 'Priya Patel',
-    providerInitials: 'PP',
-    rating: 4.9,
-    reviewCount: 98,
-    price: 120,
-    description: 'Build intelligent chatbots and NLP pipelines using GPT, LangChain, and custom fine-tuned models.',
-    badge: 'Top Rated',
-  },
-  {
-    id: 5,
-    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&h=400&fit=crop',
-    title: 'Cross-Platform Mobile App Development',
-    provider: 'David Kim',
-    providerInitials: 'DK',
-    rating: 4.8,
-    reviewCount: 163,
-    price: 95,
-    description: 'React Native and Flutter apps with native performance, push notifications, and offline support.',
-    badge: 'Featured',
-  },
-  {
-    id: 6,
-    image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=600&h=400&fit=crop',
-    title: 'UI/UX Design & Interactive Prototyping',
-    provider: 'Emma Wilson',
-    providerInitials: 'EW',
-    rating: 4.9,
-    reviewCount: 231,
-    price: 75,
-    description: 'User-centered design with interactive Figma prototypes, usability testing, and design system creation.',
-    badge: null,
-  },
-];
-
-const steps = [
-  {
-    number: 1,
-    icon: '🔍',
-    title: 'Search Services',
-    description:
-      'Browse through thousands of professional services or use our smart search to find exactly what you need.',
-  },
-  {
-    number: 2,
-    icon: '🤝',
-    title: 'Connect & Collaborate',
-    description:
-      'Review profiles, portfolios, and ratings. Message providers directly and discuss your project requirements.',
-  },
-  {
-    number: 3,
-    icon: '🚀',
-    title: 'Get It Done',
-    description:
-      'Hire with confidence, track progress in real-time, and pay securely once you are satisfied with the results.',
-  },
-];
+// Backend connection: Configure axios to connect to your backend API
+// Update the baseURL below to match your backend server URL and port
+// Example: http://localhost:5005 or http://your-backend-domain.com:port
+const axiosInstance = axios.create({
+  baseURL: 'http://localhost:5005',
+});
 
 /* ── Home Page ── */
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [apiCategories, setApiCategories] = useState(mockCategories);
+
+  /* Fetch real categories from the backend (falls back to mock data on error) */
+  useEffect(() => {
+    // Backend connection: Making a GET request to /api/Category endpoint
+    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
+    // To change backend: Update baseURL in the axiosInstance configuration above
+    axiosInstance
+      .get('/api/Category')
+      .then(res => {
+        const data = res.data;
+        if (data && data.length > 0) {
+          const mapped = data.map(c => ({
+            icon: c.iconUrl || '📌',
+            title: c.name,
+            description: c.slug || 'Explore this category',
+            count: 0,
+          }));
+          setApiCategories(mapped);
+        }
+      })
+      .catch(() => { /* silently keep mock data if backend is offline */ });
+  }, []);
+
+  /* Show only a preview (first 3) on the home page */
+  const previewCategories = apiCategories.slice(0, 3);
+  const previewServices = featuredServices.slice(0, 3);
 
   return (
     <>
@@ -189,7 +87,7 @@ const Home = () => {
                   id="hero-category-select"
                 >
                   <option value="">All Categories</option>
-                  {categories.map((cat) => (
+                  {apiCategories.map((cat) => (
                     <option key={cat.title} value={cat.title}>
                       {cat.title}
                     </option>
@@ -229,8 +127,8 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── Popular Categories ── */}
-      <section className="categories-section section" id="categories">
+      {/* ── Popular Categories (Preview) ── */}
+      <section className="categories-section section">
         <div className="container">
           <div className="section-header">
             <span className="section-badge">Explore</span>
@@ -243,7 +141,7 @@ const Home = () => {
             </p>
           </div>
           <div className="categories-grid">
-            {categories.map((cat, index) => (
+            {previewCategories.map((cat, index) => (
               <CategoryCard
                 key={cat.title}
                 icon={cat.icon}
@@ -254,11 +152,16 @@ const Home = () => {
               />
             ))}
           </div>
+          <div className="section-cta">
+            <Link to="/categories" className="btn btn-secondary">
+              View All Categories →
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* ── Featured Services ── */}
-      <section className="services-section section" id="services">
+      {/* ── Featured Services (Preview) ── */}
+      <section className="services-section section">
         <div className="container">
           <div className="section-header">
             <span className="section-badge">Handpicked</span>
@@ -271,9 +174,14 @@ const Home = () => {
             </p>
           </div>
           <div className="services-grid">
-            {featuredServices.map((service) => (
+            {previewServices.map((service) => (
               <ServiceCard key={service.id} service={service} />
             ))}
+          </div>
+          <div className="section-cta">
+            <Link to="/services" className="btn btn-secondary">
+              View All Services →
+            </Link>
           </div>
         </div>
       </section>

@@ -12,16 +12,16 @@ const ServiceCard = ({ service }) => {
     price,
     description,
     badge,
+    durationInDays,
   } = service;
 
-  const renderStars = (rating) => {
-    const stars = [];
-    const full = Math.floor(rating);
-    const hasHalf = rating % 1 >= 0.5;
-    for (let i = 0; i < full; i++) stars.push('★');
-    if (hasHalf) stars.push('★');
-    while (stars.length < 5) stars.push('☆');
-    return stars.join('');
+  /* Render exactly 5 star characters — no more, no less */
+  const renderStars = (value) => {
+    const clamped = Math.min(Math.max(value, 0), 5);
+    const full = Math.floor(clamped);
+    const hasHalf = clamped % 1 >= 0.5;
+    const empty = 5 - full - (hasHalf ? 1 : 0);
+    return '★'.repeat(full) + (hasHalf ? '½' : '') + '☆'.repeat(empty);
   };
 
   return (
@@ -46,7 +46,10 @@ const ServiceCard = ({ service }) => {
           </div>
           <div className="service-card-price">
             ${price}
-            <small>/hr</small>
+            {durationInDays
+              ? <small> / {durationInDays}d</small>
+              : <small> flat</small>
+            }
           </div>
         </div>
         <div style={{ marginTop: '16px' }}>
