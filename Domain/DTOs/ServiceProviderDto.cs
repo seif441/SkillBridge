@@ -1,0 +1,16 @@
+﻿using SkillBridge.Domain.Enums;
+using SkillBridge.Domain.Models;
+using System.ComponentModel.DataAnnotations;
+
+namespace SkillBridge.Domain.DTOs
+{
+    public class ServiceProviderDto 
+    {
+        [Required]
+        public string Bio { get; set; }
+        public string? PortfolioUrl { get; set; }
+        public SPStatus Status { get; set; }
+        public ICollection<ServiceDto> Services { get; set; } = new List<ServiceDto>();
+         //public ICollection<RatingDto> Rating { get; set; } = new List<RatingDto>();
+    }
+}

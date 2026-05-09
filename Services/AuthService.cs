@@ -1,4 +1,5 @@
 using Microsoft.IdentityModel.Tokens;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.DTOs.Auth;
 using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Interfaces.IRepository;
@@ -23,20 +24,18 @@ namespace SkillBridge.Services
 
         public async Task<bool> UserExists(string email) => await _repo.UserExists(email);
 
-        public async Task<AuthResponseDto> RegisterProvider(RegisterServiceProviderDto dto)
+        public async Task<AuthResponseDto> RegisterProvider(ServiceProviderRegisterDTO dto)
         {
             var provider = new Provider
             {
                 Email = dto.Email.ToLower(),
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Bio = dto.Bio,
+                Name = dto.Name,
                 PortfolioUrl = dto.PortfolioUrl,
                 Role = UserRole.ServiceProvider,
                 Status = SPStatus.Pending
             };
 
-            var createdUser = await _repo.Register(provider, dto.Password);
+            var createdUser = await _repo.Register(provider, dto.password);
             return PrepareAuthResponse(createdUser);
         }
 
@@ -45,12 +44,11 @@ namespace SkillBridge.Services
             var client = new Client
             {
                 Email = dto.Email.ToLower(),
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
+                Name = dto.Name,
                 Role = UserRole.Client
             };
 
-            var createdUser = await _repo.Register(client, dto.Password);
+            var createdUser = await _repo.Register(client, dto.password);
             return PrepareAuthResponse(createdUser);
         }
 
@@ -76,9 +74,9 @@ namespace SkillBridge.Services
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, user.ID.ToString()),
                 new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Name, user.Fullname),
+                new Claim(ClaimTypes.Name, user.Name),
                 new Claim(ClaimTypes.Role, user.Role.ToString())
             };
 

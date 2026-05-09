@@ -3,11 +3,13 @@ using SkillBridge.Domain.Models;
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 public partial class Order
 {
     public int Id { get; set; }
 
+    [ForeignKey("Client")]
     public int ClientId { get; set; }
 
     public int ServiceId { get; set; }

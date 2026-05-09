@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.DTOs.Auth;
 using SkillBridge.Domain.Interfaces.IService;
 
@@ -25,7 +26,7 @@ namespace SkillBridge.Controllers
         }
 
         [HttpPost("register/provider")]
-        public async Task<IActionResult> RegisterProvider(RegisterServiceProviderDto dto)
+        public async Task<IActionResult> RegisterProvider(ServiceProviderRegisterDTO dto)
         {
             if (await _authService.UserExists(dto.Email)) return BadRequest("Email exists");
 

@@ -233,11 +233,11 @@ namespace SkillBridge.Migrations
 
             modelBuilder.Entity("SkillBridge.Domain.Models.User", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -248,28 +248,18 @@ namespace SkillBridge.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)");
-
-                    b.Property<string>("Fullname")
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasComputedColumnSql("[FirstName] + ' ' + [LastName]", true);
-
-                    b.Property<string>("LastName")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
                     b.Property<byte[]>("PasswordHash")
+                        .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("varbinary(512)");
 
                     b.Property<byte[]>("PasswordSalt")
+                        .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("varbinary(512)");
 
@@ -281,7 +271,7 @@ namespace SkillBridge.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("(getutcdate())");
 
-                    b.HasKey("Id");
+                    b.HasKey("ID");
 
                     b.HasIndex(new[] { "Email" }, "UQ_Users_Email")
                         .IsUnique();

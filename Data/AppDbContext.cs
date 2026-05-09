@@ -12,7 +12,8 @@ namespace SkillBridge.Data
         }
         public DbSet<User> Users { get; set; }
         public DbSet<Admin> Admins { get; set; }
-        public DbSet<Provider> ServiceProviders { get; set; }
+
+        public DbSet<Provider> ServiceProviders  { get; set; }
         public DbSet<Client> Clients { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Category> Categories { get; set; }
@@ -26,13 +27,14 @@ namespace SkillBridge.Data
             {
                 entity.HasIndex(e => e.Email, "UQ_Users_Email").IsUnique();
                 entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
-                entity.Property(e => e.FirstName).HasMaxLength(25);
-                entity.Property(e => e.LastName).HasMaxLength(25);
-                entity.Property(e => e.Fullname).HasMaxLength(50)
-                .HasComputedColumnSql("[FirstName] + ' ' + [LastName]", stored: true);
+                entity.Property(e => e.Name).HasMaxLength(25);
+                entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.Property(e => e.PasswordHash).HasMaxLength(512);
                 entity.Property(e => e.PasswordSalt).HasMaxLength(512);
-                entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getutcdate())");
+
+                //Elbta3a de 3mla moshkela
+                //Khlas zabt y5wati el laptop kan malbos
+
                 entity.HasDiscriminator<UserRole>("Role")
                         .HasValue<Admin>(UserRole.Admin)
                         .HasValue<Provider>(UserRole.ServiceProvider)
