@@ -23,7 +23,7 @@ namespace SkillBridge.Controllers
         }
 
         [HttpPost("CreateService")]
-        public async Task<IActionResult> CreateService([FromBody] ServiceDto service)
+        public async Task<IActionResult> CreateService([FromForm] ServiceDto service)
         {
             await _PS.CreateServiceAsync(service);
             return Ok();

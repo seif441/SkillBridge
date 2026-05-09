@@ -47,5 +47,44 @@ namespace SkillBridge.Services
                 throw new Exception("No orders found.");
             return orders.Count(x => x.ServiceId == ServiceId);
         }
+
+        public async Task<ResponseServiceDto> GetServiceByIdAsync(int serviceId)
+        {
+            var ser = await _serviceRepo.GetByIdAsync(serviceId);
+            if (ser == null)
+                throw new ArgumentException($"Service with ID {serviceId} not found.");
+
+            return new ResponseServiceDto
+            {
+                Title = ser.Title,
+                Description = ser.Description,
+                ImageBytes = ser.ImageUrl,
+                Price = ser.Price,
+                Status = ser.Status,
+                DurationInDays = ser.DurationInDays,
+                CategoryId = ser.CategoryId,
+                ServiceProviderId = ser.ServiceProviderId
+            };
+        }
+
+        public async Task<IEnumerable<ResponseServiceDto>> GetServicesWithCategoryIdAsync(int categoryId)
+        {
+            var services = await _serviceRepo.GetAllAsyncInclude(
+                s => s.CategoryId == categoryId,
+                s => s.ServiceProvider
+            );
+
+            return services.Select(s => new ResponseServiceDto
+            {
+                Id = s.Id,
+                Title = s.Title,
+                Description = s.Description,
+                Price = s.Price,
+                DurationInDays = s.DurationInDays,
+                ImageBytes = s.ImageUrl,
+                CategoryId = s.CategoryId,
+                ServiceProviderId = s.ServiceProviderId,
+            }).ToList();
+        }
     }
 }

@@ -10,7 +10,7 @@ namespace SkillBridge.Domain.Models
 
         public string Title { get; set; }
         public string Description { get; set; }
-        public string? ImageUrl { get; set; }
+        public byte[]? ImageUrl { get; set; }
         public decimal Price { get; set; }
         public ServiceStatus Status { get; set; }
         public int DurationInDays { get; set; }

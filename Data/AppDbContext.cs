@@ -72,6 +72,9 @@ namespace SkillBridge.Data
                 entity.Property(e => e.Title).HasMaxLength(100);
                 entity.Property(e => e.Description).HasMaxLength(2000);
                 entity.Property(e => e.Price).HasColumnType("decimal(18, 2)");
+                entity.Property(e => e.ImageUrl)
+                     .HasColumnType("nvarchar(max)")
+                     .IsRequired(false);
                 entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.HasOne(s => s.ServiceProvider)

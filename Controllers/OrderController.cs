@@ -6,10 +6,10 @@ namespace SkillBridge.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class OrederController : ControllerBase
+    public class OrderController : ControllerBase
     {
         private readonly IOrderService _orderService;
-        public OrederController(IOrderService orderService)
+        public OrderController(IOrderService orderService)
         {
             _orderService = orderService;
         }

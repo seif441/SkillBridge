@@ -4,6 +4,7 @@ namespace SkillBridge.Domain.DTOs
 {
     public class OrderDto
     {
+        public int? Id { get; set; }
         public int ClientId { get; set; }
 
         public int ServiceId { get; set; }

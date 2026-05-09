@@ -1,4 +1,4 @@
-﻿using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Models;
@@ -39,11 +39,22 @@ namespace SkillBridge.Services
         {
             if (serviceDto == null) throw new ArgumentNullException(nameof(serviceDto));
 
+            byte[]? imageBytes = null;
+
+            if (serviceDto.ImageUrl != null && serviceDto.ImageUrl.Length > 0)
+            {
+                using (var stream = new MemoryStream())
+                {
+                    await serviceDto.ImageUrl.CopyToAsync(stream);
+                    imageBytes = stream.ToArray(); 
+                }
+            }
+
             var service = new Service
             {
                 Title = serviceDto.Title,
                 Description = serviceDto.Description,
-                ImageUrl = serviceDto.ImageUrl,
+                ImageUrl = imageBytes,
                 Price = serviceDto.Price,
                 Status = serviceDto.Status,
                 DurationInDays = serviceDto.DurationInDays,
@@ -71,7 +82,7 @@ namespace SkillBridge.Services
             throw new NotImplementedException();
         }
 
-        public async Task<List<ServiceDto>> GetServicesByProviderIdAsync(int serviceProviderId)
+        public async Task<List<ResponseServiceDto>> GetServicesByProviderIdAsync(int serviceProviderId)
         {
             var services = await _ServiceRepo.GetAllAsyncInclude(
                 p => p.ServiceProviderId == serviceProviderId,
@@ -83,11 +94,11 @@ namespace SkillBridge.Services
                     $"No services found for provider with ID {serviceProviderId}."
                 );
 
-            return services.Select(service => new ServiceDto
+            return services.Select(service => new ResponseServiceDto
             {
                 Title = service.Title,
                 Description = service.Description,
-                ImageUrl = service.ImageUrl,
+                ImageBytes = service.ImageUrl,
                 Price = service.Price,
                 Status = service.Status,
                 DurationInDays = service.DurationInDays,
@@ -118,7 +129,6 @@ namespace SkillBridge.Services
 
             service.Title = serviceDto.Title;
             service.Description = serviceDto.Description;
-            service.ImageUrl = serviceDto.ImageUrl;
             service.Price = serviceDto.Price;
             service.Status = serviceDto.Status;
             service.DurationInDays = serviceDto.DurationInDays;

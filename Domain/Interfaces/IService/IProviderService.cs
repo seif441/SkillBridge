@@ -1,4 +1,4 @@
-﻿using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Models;
 
@@ -12,6 +12,6 @@ namespace SkillBridge.Domain.Interfaces.IService
         Task CreateServiceAsync(ServiceDto serviceDto);
         Task UpdateServiceAsync(int serviceId, ServiceDto serviceDto);
         Task DeleteServiceAsync(int serviceId);
-        Task<List<ServiceDto>> GetServicesByProviderIdAsync(int providerId);
+        Task<List<ResponseServiceDto>> GetServicesByProviderIdAsync(int providerId);
     }
 }
