@@ -20,8 +20,7 @@ namespace SkillBridge.Data
                 {
                     var adminUser = new Admin
                     {
-                        FirstName = "Admin",
-                        LastName = "User",
+                        Name = "Admin",
                         Email = "Admin@SkillBridge.com",
                         Role = UserRole.Admin,
                         CreatedAt = DateTime.UtcNow,
