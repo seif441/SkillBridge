@@ -18,7 +18,6 @@ const axiosInstance = axios.create({
 
 /* ── Home Page ── */
 const Home = () => {
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [apiCategories, setApiCategories] = useState(mockCategories);
 
@@ -67,36 +66,7 @@ const Home = () => {
                 better, and with confidence.
               </p>
 
-              <div className="hero-search">
-                <div className="hero-search-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Search for any service..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  id="hero-search-input"
-                />
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  id="hero-category-select"
-                >
-                  <option value="">All Categories</option>
-                  {apiCategories.map((cat) => (
-                    <option key={cat.title} value={cat.title}>
-                      {cat.title}
-                    </option>
-                  ))}
-                </select>
-                <Button variant="primary" size="sm">
-                  Search
-                </Button>
-              </div>
+
 
               <div className="hero-stats">
                 <div className="hero-stat">
