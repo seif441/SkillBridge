@@ -35,7 +35,10 @@ namespace SkillBridge.Services
 
         public async Task<IEnumerable<OrderDto>> GetOrdersByCustomerIdAsync(int customerId)
         {
-            var orders = (await _Repo.GetAllAsync()).Where(o => o.ClientId == customerId);
+            var orders = await _Repo.GetAllAsyncInclude(
+                o => o.ClientId == customerId
+            );
+
             return orders.Select(o => new OrderDto
             {
                 //ClientId = o.ClientId,
@@ -52,7 +55,10 @@ namespace SkillBridge.Services
 
         public async Task<IEnumerable<OrderDto>> GetOrdersByServiceIdAsync(int serviceId)
         {
-            var orders = (await _Repo.GetAllAsync()).Where(o => o.ServiceId == serviceId);
+            var orders = await _Repo.GetAllAsyncInclude(
+                o => o.ServiceId == serviceId
+            );
+
             return orders.Select(o => new OrderDto
             {
                 //ClientId = o.ClientId,

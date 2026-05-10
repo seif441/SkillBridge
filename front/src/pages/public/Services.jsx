@@ -1,20 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { categoryAPI, serviceAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import ServiceCard from '../../components/services/ServiceCard';
 import SearchBar from '../../components/common/SearchBar';
 import ServiceFilters from '../../components/services/ServiceFilters';
 import Pagination from '../../components/common/Pagination';
-import { categories as mockCategories, featuredServices } from '../../data/mockData';
-
-// Backend connection: Configure axios to connect to your backend API
-// Update the baseURL below to match your backend server URL and port
-// Example: http://localhost:5005 or http://your-backend-domain.com:port
-const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5005',
-});
+// import { categories as mockCategories, featuredServices } from '../../data/mockData';
 
 const ITEMS_PER_PAGE = 6;
 
@@ -25,15 +18,12 @@ const Services = () => {
   const [minRating, setMinRating] = useState('');
   const [sortBy, setSortBy] = useState('popular');
   const [currentPage, setCurrentPage] = useState(1);
-  const [apiCategories, setApiCategories] = useState(mockCategories);
+  const [apiCategories, setApiCategories] = useState([]);
+  const [apiServices, setApiServices] = useState([]);
 
-  /* Fetch real categories for the filter dropdown */
   useEffect(() => {
-    // Backend connection: Making a GET request to /api/Category endpoint
-    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
-    // To change backend: Update baseURL in the axiosInstance configuration above
-    axiosInstance
-      .get('/api/Category')
+    categoryAPI
+      .getAll()
       .then(res => {
         const data = res.data;
         if (data && data.length > 0) {
@@ -49,56 +39,95 @@ const Services = () => {
       .catch(() => { });
   }, []);
 
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        // Fetch all categories with their services in one call
+        const response = await categoryAPI.getAllWithServices();
+        const categoriesWithServices = response.data;
+        
+        if (categoriesWithServices && categoriesWithServices.length > 0) {
+          // Flatten the nested structure: extract all services from all categories
+          const allServices = [];
+          categoriesWithServices.forEach(category => {
+            if (category.services && category.services.length > 0) {
+              category.services.forEach(service => {
+                allServices.push({
+                  id: service.id,
+                  title: service.title,
+                  description: service.description,
+                  image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+                  category: category.name,
+                  provider: service.providerName || 'Service Provider',
+                  providerInitials: (service.providerName || 'SP').split(' ').map(n => n[0]).join(''),
+                  rating: 4.5,
+                  reviewCount: 0,
+                  price: service.price,
+                  durationInDays: service.durationInDays,
+                  badge: null,
+                });
+              });
+            }
+          });
+          setApiServices(allServices);
+        }
+      } catch (error) {
+        console.error('Error fetching services:', error);
+      }
+    };
+    fetchServices();
+  }, []);
+
   /* Reset to page 1 when any filter changes */
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedCategory, priceRange, minRating, sortBy]);
 
-  /* ── Filtering ── */
-  const filteredServices = featuredServices
-    .filter(service => {
-      const q = searchQuery.toLowerCase().trim();
-      const matchesQuery =
-        !q ||
-        service.title.toLowerCase().includes(q) ||
-        service.description.toLowerCase().includes(q) ||
-        service.provider.toLowerCase().includes(q);
+  /* ── Filtering (memoized to prevent unnecessary recalculations) ── */
+  const filteredServices = useMemo(() => 
+    apiServices
+      .filter(service => {
+        const q = searchQuery.toLowerCase().trim();
+        const matchesQuery =
+          !q ||
+          service.title.toLowerCase().includes(q) ||
+          service.description.toLowerCase().includes(q) ||
+          service.provider.toLowerCase().includes(q);
 
-      const matchesCategory =
-        !selectedCategory || service.category === selectedCategory;
+        const matchesCategory =
+          !selectedCategory || service.category === selectedCategory;
 
-      /* Price range filter */
-      let matchesPrice = true;
-      if (priceRange) {
-        if (priceRange === '1000+') {
-          matchesPrice = service.price >= 1000;
-        } else {
-          const [min, max] = priceRange.split('-').map(Number);
-          matchesPrice = service.price >= min && service.price <= max;
+        let matchesPrice = true;
+        if (priceRange) {
+          if (priceRange === '1000+') {
+            matchesPrice = service.price >= 1000;
+          } else {
+            const [min, max] = priceRange.split('-').map(Number);
+            matchesPrice = service.price >= min && service.price <= max;
+          }
         }
-      }
 
-      /* Rating filter */
-      const matchesRating = !minRating || service.rating >= parseFloat(minRating);
+        const matchesRating = !minRating || service.rating >= parseFloat(minRating);
 
-      return matchesQuery && matchesCategory && matchesPrice && matchesRating;
-    })
-    /* ── Sorting ── */
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'rating':
-          return b.rating - a.rating;
-        case 'price-low':
-          return a.price - b.price;
-        case 'price-high':
-          return b.price - a.price;
-        case 'newest':
-          return b.id - a.id;
-        case 'popular':
-        default:
-          return b.reviewCount - a.reviewCount;
-      }
-    });
+        return matchesQuery && matchesCategory && matchesPrice && matchesRating;
+      })
+      .sort((a, b) => {
+        switch (sortBy) {
+          case 'rating':
+            return b.rating - a.rating;
+          case 'price-low':
+            return a.price - b.price;
+          case 'price-high':
+            return b.price - a.price;
+          case 'newest':
+            return b.id - a.id;
+          case 'popular':
+          default:
+            return b.reviewCount - a.reviewCount;
+        }
+      }),
+    [apiServices, searchQuery, selectedCategory, priceRange, minRating, sortBy]
+  );
 
   /* ── Pagination ── */
   const totalPages = Math.ceil(filteredServices.length / ITEMS_PER_PAGE);

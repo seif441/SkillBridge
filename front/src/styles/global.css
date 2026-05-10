@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* ══════════════════════════════════════════════
    CSS VARIABLES — Light Theme
@@ -6,13 +6,9 @@
 :root {
   --primary: #4F46E5;
   --primary-light: #6366F1;
-  --primary-dark: #4338CA;
-  --secondary: #7C3AED;
   --accent: #06B6D4;
   --accent-light: #22D3EE;
   --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
 
   --bg-primary: #FFFFFF;
   --bg-secondary: #F8FAFC;
@@ -38,6 +34,11 @@
   --shadow-md: 0 4px 14px rgba(0,0,0,0.08);
   --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
   --shadow-glow: 0 0 30px rgba(79,70,229,0.12);
+
+  --primary-overlay-light: rgba(79, 70, 229, 0.08);
+  --primary-overlay-medium: rgba(79, 70, 229, 0.14);
+  --primary-overlay-focus: rgba(79, 70, 229, 0.1);
+  --cyan-overlay-light: rgba(6, 182, 212, 0.06);
 
   --radius-sm: 8px;
   --radius-md: 12px;

@@ -21,7 +21,7 @@ namespace SkillBridge.Services
         {
             var services = await _serviceRepo.GetAllAsyncInclude(
                 s => s.ServiceProviderId == providerId,
-                s => s.Orders 
+                s => s.Orders
             );
 
             return services.Select(s => new ServiceWithOrdersDto
@@ -45,9 +45,53 @@ namespace SkillBridge.Services
         public async Task<int> GetOrdersCountAsync(int ServiceId)
         {
             var orders = await _Repo.GetAllAsync();
-            if(orders == null)
+            if (orders == null)
                 throw new Exception("No orders found.");
             return orders.Count(x => x.ServiceId == ServiceId);
+        }
+
+        public async Task<ServiceResponseDto> GetServiceByIdAsync(int serviceId)
+        {
+            var service = await _serviceRepo.GetOneAsyncInclude(
+                s => s.Id == serviceId,
+                s => s.ServiceProvider
+            );
+            if (service == null)
+                throw new Exception("Service not found.");
+            return new ServiceResponseDto
+            {
+                Id = service.Id,
+                ProviderName = service.ServiceProvider.Name,
+                Title = service.Title,
+                Description = service.Description,
+                Price = service.Price,
+                DurationInDays = service.DurationInDays,
+                ImageBytes = service.ImageUrl,
+                CategoryId = service.CategoryId,
+                ServiceProviderId = service.ServiceProviderId,
+            };
+
+        }
+
+        public async Task<IEnumerable<ServiceResponseDto>> GetServicesWithCategoryIdAsync(int categoryId)
+        {
+            var services = await _serviceRepo.GetAllAsyncInclude(
+                s => s.CategoryId == categoryId,
+                s => s.ServiceProvider
+            );
+
+            return services.Select(s => new ServiceResponseDto
+            {
+                Id = s.Id,
+                ProviderName = s.ServiceProvider.Name,
+                Title = s.Title,
+                Description = s.Description,
+                Price = s.Price,
+                DurationInDays = s.DurationInDays,
+                ImageBytes = s.ImageUrl,
+                CategoryId = s.CategoryId,
+                ServiceProviderId = s.ServiceProviderId,
+            }).ToList();
         }
     }
 }

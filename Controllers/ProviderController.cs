@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Models;
 
 namespace SkillBridge.Controllers
 {
+    [Authorize(Roles = "ServiceProvider")]
     [Route("api/[controller]")]
     [ApiController]
     public class ProviderController : ControllerBase
@@ -23,7 +25,7 @@ namespace SkillBridge.Controllers
         }
 
         [HttpPost("CreateService")]
-        public async Task<IActionResult> CreateService([FromBody] ServiceDto service)
+        public async Task<IActionResult> CreateService([FromForm] ServiceDto service)
         {
             await _PS.CreateServiceAsync(service);
             return Ok();
@@ -55,6 +57,12 @@ namespace SkillBridge.Controllers
         {
             await _PS.RejectOrderAsync(serviceId, orderId);
             return Ok();
+        }
+
+        [HttpGet("Dashboard")]
+        public async Task<IActionResult> GetDashboard(int providerId)
+        {
+            return Ok(await _PS.GetProviderDashboardAsync(providerId));
         }
     }
 }

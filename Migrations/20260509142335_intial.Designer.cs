@@ -12,8 +12,8 @@ using SkillBridge.Data;
 namespace SkillBridge.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260509002250_SecondMigration")]
-    partial class SecondMigration
+    [Migration("20260509142335_intial")]
+    partial class intial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -242,10 +242,10 @@ namespace SkillBridge.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getutcdate())");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -269,6 +269,11 @@ namespace SkillBridge.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getutcdate())");
+
                     b.HasKey("ID");
 
                     b.HasIndex(new[] { "Email" }, "UQ_Users_Email")
@@ -276,16 +281,23 @@ namespace SkillBridge.Migrations
 
                     b.ToTable("Users");
 
-                    b.HasDiscriminator<string>("Discriminator").HasValue("User");
+                    b.HasDiscriminator<int>("Role");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Admin", b =>
+                {
+                    b.HasBaseType("SkillBridge.Domain.Models.User");
+
+                    b.HasDiscriminator().HasValue(1);
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>
                 {
                     b.HasBaseType("SkillBridge.Domain.Models.User");
 
-                    b.HasDiscriminator().HasValue("Client");
+                    b.HasDiscriminator().HasValue(3);
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Provider", b =>
@@ -311,7 +323,7 @@ namespace SkillBridge.Migrations
                     b.Property<decimal>("TotalEarnings")
                         .HasColumnType("decimal(18, 2)");
 
-                    b.HasDiscriminator().HasValue("Provider");
+                    b.HasDiscriminator().HasValue(2);
                 });
 
             modelBuilder.Entity("Order", b =>

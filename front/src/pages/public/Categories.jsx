@@ -1,42 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { categoryAPI, serviceAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CategoryCard from '../../components/services/CategoryCard';
-import { categories as mockCategories } from '../../data/mockData';
-
-// Backend connection: Configure axios to connect to your backend API
-// Update the baseURL below to match your backend server URL and port
-// Example: http://localhost:5005 or http://your-backend-domain.com:port
-const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5005',
-});
+// import { categories as mockCategories } from '../../data/mockData';
 
 const Categories = () => {
-  const [apiCategories, setApiCategories] = useState(mockCategories);
+  const [apiCategories, setApiCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  /* Fetch real categories from the backend (falls back to mock data on error) */
   useEffect(() => {
-    // Backend connection: Making a GET request to /api/Category endpoint
-    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
-    // To change backend: Update baseURL in the axiosInstance configuration above
-    axiosInstance
-      .get('/api/Category')
-      .then(res => {
-        const data = res.data;
-        if (data && data.length > 0) {
-          const mapped = data.map(c => ({
-            icon: c.iconUrl || '📌',
+    const fetchCategoriesWithCounts = async () => {
+      try {
+        // Fetch categories with their services - gives us service counts for free!
+        const response = await categoryAPI.getAllWithServices();
+        const categoriesData = response.data;
+        
+        if (categoriesData && categoriesData.length > 0) {
+          const mapped = categoriesData.map(c => ({
+            icon: c.icon || c.iconUrl || '📌',
             title: c.name,
             description: c.slug || 'Explore this category',
-            count: 0,
+            count: (c.services && c.services.length) || 0, // Count services in this category
           }));
           setApiCategories(mapped);
         }
-      })
-      .catch(() => { /* silently keep mock data if backend is offline */ });
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+
+    fetchCategoriesWithCounts();
   }, []);
 
   /* Filter categories by search */

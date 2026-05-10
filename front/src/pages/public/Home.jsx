@@ -1,34 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { categoryAPI, serviceAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CategoryCard from '../../components/services/CategoryCard';
 import ServiceCard from '../../components/services/ServiceCard';
 import Button from '../../components/common/Button';
 import heroImg from '../../assets/hero-illustration.png';
-import { categories as mockCategories, featuredServices, steps } from '../../data/mockData';
+// import { categories as mockCategories, featuredServices, steps } from '../../data/mockData';
 
-// Backend connection: Configure axios to connect to your backend API
-// Update the baseURL below to match your backend server URL and port
-// Example: http://localhost:5005 or http://your-backend-domain.com:port
-const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5005',
-});
-
-/* ── Home Page ── */
 const Home = () => {
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [apiCategories, setApiCategories] = useState(mockCategories);
+  const [apiCategories, setApiCategories] = useState([]);
+  const [apiServices, setApiServices] = useState([]);
 
-  /* Fetch real categories from the backend (falls back to mock data on error) */
   useEffect(() => {
-    // Backend connection: Making a GET request to /api/Category endpoint
-    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
-    // To change backend: Update baseURL in the axiosInstance configuration above
-    axiosInstance
-      .get('/api/Category')
+    categoryAPI
+      .getAll()
       .then(res => {
         const data = res.data;
         if (data && data.length > 0) {
@@ -41,12 +29,37 @@ const Home = () => {
           setApiCategories(mapped);
         }
       })
-      .catch(() => { /* silently keep mock data if backend is offline */ });
+      .catch(() => { });
   }, []);
 
-  /* Show only a preview (first 3) on the home page */
+  useEffect(() => {
+    serviceAPI
+      .getServicesWithOrders()
+      .then(res => {
+        const data = res.data;
+        if (data && data.length > 0) {
+          const mapped = data.map(s => ({
+            id: s.id,
+            title: s.title,
+            description: s.description,
+            image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+            category: s.category?.name || 'Uncategorized',
+            provider: s.serviceProvider?.name || 'Service Provider',
+            providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
+            rating: 4.5,
+            reviewCount: 0,
+            price: s.price,
+            durationInDays: s.durationInDays,
+            badge: null,
+          }));
+          setApiServices(mapped);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
   const previewCategories = apiCategories.slice(0, 3);
-  const previewServices = featuredServices.slice(0, 3);
+  const previewServices = apiServices.length > 0 ? apiServices.slice(0, 3) : [];
 
   return (
     <>
@@ -66,37 +79,6 @@ const Home = () => {
                 creative and technical discipline. Get your projects done faster,
                 better, and with confidence.
               </p>
-
-              <div className="hero-search">
-                <div className="hero-search-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Search for any service..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  id="hero-search-input"
-                />
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  id="hero-category-select"
-                >
-                  <option value="">All Categories</option>
-                  {apiCategories.map((cat) => (
-                    <option key={cat.title} value={cat.title}>
-                      {cat.title}
-                    </option>
-                  ))}
-                </select>
-                <Button variant="primary" size="sm">
-                  Search
-                </Button>
-              </div>
 
               <div className="hero-stats">
                 <div className="hero-stat">
@@ -200,14 +182,14 @@ const Home = () => {
             </p>
           </div>
           <div className="steps-grid">
-            {steps.map((step) => (
+            {/* {steps.map((step) => (
               <div className="step-card" key={step.number}>
                 <div className="step-number">{step.number}</div>
                 <div className="step-icon">{step.icon}</div>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
               </div>
-            ))}
+            ))} */}
           </div>
         </div>
       </section>

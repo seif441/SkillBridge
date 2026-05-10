@@ -19,6 +19,7 @@ namespace SkillBridge.Services
             var cat = await _repo.GetAllAsync();
             return cat.Select(x => new CategoryDto
             {
+                Id = x.CategoryId,
                 Name = x.Name,
                 Slug = x.Slug,
                 IconUrl = x.IconUrl
@@ -32,6 +33,7 @@ namespace SkillBridge.Services
                 return null;
             return new CategoryDto
             {
+                Id = cat.CategoryId,
                 Name = cat.Name,
                 Slug = cat.Slug,
                 IconUrl = cat.IconUrl
@@ -88,7 +90,9 @@ namespace SkillBridge.Services
                 {
                     Id = s.Id,
                     Title = s.Title,
-                    Price = s.Price
+                    Price = s.Price,
+                    ImageUrl = s.ImageUrl,
+                    Description = s.Description
                 }).ToList()
             }).ToList();
         }
@@ -112,7 +116,10 @@ namespace SkillBridge.Services
                 {
                     Id = s.Id,
                     Title = s.Title,
-                    Price = s.Price
+                    Price = s.Price,
+                    ImageUrl = s.ImageUrl,
+                    Description = s.Description
+
                 }).ToList()
             };
 

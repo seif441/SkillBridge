@@ -1,8 +1,22 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
 
+/**
+ * ServiceCard Component
+ * 
+ * Displays a service in card format within the services grid.
+ * Shows service image, title, provider, rating, price and a button to view details.
+ * Clicking "View Details" navigates to the detailed service page.
+ * 
+ * @param {Object} service - Service object containing all service information
+ */
 const ServiceCard = ({ service }) => {
+  // Hook to navigate to service detail page
+  const navigate = useNavigate();
+
   const {
+    id,
     image,
     title,
     provider,
@@ -15,13 +29,26 @@ const ServiceCard = ({ service }) => {
     durationInDays,
   } = service;
 
-  /* Render exactly 5 star characters — no more, no less */
+  /**
+   * Render star rating with full and half stars
+   * Exactly 5 stars displayed - filled, half-filled, or empty
+   * @param {number} value - Rating value (0-5)
+   * @returns {string} Stars string representation
+   */
   const renderStars = (value) => {
     const clamped = Math.min(Math.max(value, 0), 5);
     const full = Math.floor(clamped);
     const hasHalf = clamped % 1 >= 0.5;
     const empty = 5 - full - (hasHalf ? 1 : 0);
     return '★'.repeat(full) + (hasHalf ? '½' : '') + '☆'.repeat(empty);
+  };
+
+  /**
+   * Handle View Details button click
+   * Navigates to service detail page with service ID
+   */
+  const handleViewDetails = () => {
+    navigate(`/services/${id}`);
   };
 
   return (
@@ -53,7 +80,13 @@ const ServiceCard = ({ service }) => {
           </div>
         </div>
         <div style={{ marginTop: '16px' }}>
-          <Button variant="secondary" size="sm" style={{ width: '100%' }}>
+          {/* View Details button - links to service detail page */}
+          <Button 
+            variant="secondary" 
+            size="sm" 
+            style={{ width: '100%' }}
+            onClick={handleViewDetails}
+          >
             View Details
           </Button>
         </div>
