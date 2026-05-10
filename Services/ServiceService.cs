@@ -1,4 +1,5 @@
-﻿using SkillBridge.Domain.DTOs;
+﻿using Microsoft.AspNetCore.Authorization;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Models;
@@ -48,35 +49,40 @@ namespace SkillBridge.Services
             return orders.Count(x => x.ServiceId == ServiceId);
         }
 
-        public async Task<ResponseServiceDto> GetServiceByIdAsync(int serviceId)
+        public async Task<ServiceResponseDto> GetServiceByIdAsync(int serviceId)
         {
-            var ser = await _serviceRepo.GetByIdAsync(serviceId);
-            if (ser == null)
-                throw new ArgumentException($"Service with ID {serviceId} not found.");
-
-            return new ResponseServiceDto
+            var service = await _serviceRepo.GetOneAsyncInclude(
+                s => s.Id == serviceId,
+                s => s.ServiceProvider
+            );
+            if (service == null)
+                throw new Exception("Service not found.");
+            return new ServiceResponseDto
             {
-                Title = ser.Title,
-                Description = ser.Description,
-                ImageBytes = ser.ImageUrl,
-                Price = ser.Price,
-                Status = ser.Status,
-                DurationInDays = ser.DurationInDays,
-                CategoryId = ser.CategoryId,
-                ServiceProviderId = ser.ServiceProviderId
+                Id = service.Id,
+                ProviderName = service.ServiceProvider.Name,
+                Title = service.Title,
+                Description = service.Description,
+                Price = service.Price,
+                DurationInDays = service.DurationInDays,
+                ImageBytes = service.ImageUrl,
+                CategoryId = service.CategoryId,
+                ServiceProviderId = service.ServiceProviderId,
             };
+
         }
 
-        public async Task<IEnumerable<ResponseServiceDto>> GetServicesWithCategoryIdAsync(int categoryId)
+        public async Task<IEnumerable<ServiceResponseDto>> GetServicesWithCategoryIdAsync(int categoryId)
         {
             var services = await _serviceRepo.GetAllAsyncInclude(
                 s => s.CategoryId == categoryId,
                 s => s.ServiceProvider
             );
 
-            return services.Select(s => new ResponseServiceDto
+            return services.Select(s => new ServiceResponseDto
             {
                 Id = s.Id,
+                ProviderName = s.ServiceProvider.Name,
                 Title = s.Title,
                 Description = s.Description,
                 Price = s.Price,

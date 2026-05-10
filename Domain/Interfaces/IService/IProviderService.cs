@@ -1,4 +1,5 @@
 using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.DTOs.SPDashboard;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Models;
 
@@ -8,7 +9,7 @@ namespace SkillBridge.Domain.Interfaces.IService
     {
         Task AcceptOrderAsync(int serviceProviderId, int orderId);
         Task RejectOrderAsync(int serviceProviderId, int orderId);
-        Task<ActiveDashboardDto> GetActiveDashboardAsync(int serviceProviderId);
+        Task<DashboardDto> GetProviderDashboardAsync(int providerId);
         Task CreateServiceAsync(ServiceDto serviceDto);
         Task UpdateServiceAsync(int serviceId, ServiceDto serviceDto);
         Task DeleteServiceAsync(int serviceId);
