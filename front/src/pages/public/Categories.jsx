@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { categoryAPI } from '../../services/api';
+import { categoryAPI, serviceAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CategoryCard from '../../components/services/CategoryCard';
@@ -11,21 +11,27 @@ const Categories = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    categoryAPI
-      .getAll()
-      .then(res => {
-        const data = res.data;
-        if (data && data.length > 0) {
-          const mapped = data.map(c => ({
-            icon: c.iconUrl || '📌',
+    const fetchCategoriesWithCounts = async () => {
+      try {
+        // Fetch categories with their services - gives us service counts for free!
+        const response = await categoryAPI.getAllWithServices();
+        const categoriesData = response.data;
+        
+        if (categoriesData && categoriesData.length > 0) {
+          const mapped = categoriesData.map(c => ({
+            icon: c.icon || c.iconUrl || '📌',
             title: c.name,
             description: c.slug || 'Explore this category',
-            count: 0,
+            count: (c.services && c.services.length) || 0, // Count services in this category
           }));
           setApiCategories(mapped);
         }
-      })
-      .catch(() => { });
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+
+    fetchCategoriesWithCounts();
   }, []);
 
   /* Filter categories by search */

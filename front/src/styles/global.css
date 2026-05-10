@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* ══════════════════════════════════════════════
    CSS VARIABLES — Light Theme
@@ -6,13 +6,9 @@
 :root {
   --primary: #4F46E5;
   --primary-light: #6366F1;
-  --primary-dark: #4338CA;
-  --secondary: #7C3AED;
   --accent: #06B6D4;
   --accent-light: #22D3EE;
   --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
 
   --bg-primary: #FFFFFF;
   --bg-secondary: #F8FAFC;

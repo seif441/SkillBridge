@@ -9,6 +9,7 @@ import './styles/home.css';
 import './styles/categories.css';
 import './styles/cards.css';
 import './styles/services.css';
+import './styles/serviceDetail.css';
 import './styles/filters.css';
 import './styles/responsive.css';
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { categoryAPI, serviceAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
@@ -42,29 +42,34 @@ const Services = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const categories = await categoryAPI.getAll();
-        if (categories.data && categories.data.length > 0) {
-          for (const category of categories.data) {
-            const res = await serviceAPI.getByCategory(category.id);
-            const data = res.data;
-            if (data && data.length > 0) {
-              const mapped = data.map(s => ({
-                id: s.id,
-                title: s.title,
-                description: s.description,
-                image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-                category: s.category?.name || 'Uncategorized',
-                provider: s.serviceProvider?.name || 'Service Provider',
-                providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
-                rating: 4.5,
-                reviewCount: 0,
-                price: s.price,
-                durationInDays: s.durationInDays,
-                badge: null,
-              }));
-              setApiServices(prev => [...prev, ...mapped]);
+        // Fetch all categories with their services in one call
+        const response = await categoryAPI.getAllWithServices();
+        const categoriesWithServices = response.data;
+        
+        if (categoriesWithServices && categoriesWithServices.length > 0) {
+          // Flatten the nested structure: extract all services from all categories
+          const allServices = [];
+          categoriesWithServices.forEach(category => {
+            if (category.services && category.services.length > 0) {
+              category.services.forEach(service => {
+                allServices.push({
+                  id: service.id,
+                  title: service.title,
+                  description: service.description,
+                  image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+                  category: category.name,
+                  provider: service.providerName || 'Service Provider',
+                  providerInitials: (service.providerName || 'SP').split(' ').map(n => n[0]).join(''),
+                  rating: 4.5,
+                  reviewCount: 0,
+                  price: service.price,
+                  durationInDays: service.durationInDays,
+                  badge: null,
+                });
+              });
             }
-          }
+          });
+          setApiServices(allServices);
         }
       } catch (error) {
         console.error('Error fetching services:', error);
@@ -78,48 +83,51 @@ const Services = () => {
     setCurrentPage(1);
   }, [searchQuery, selectedCategory, priceRange, minRating, sortBy]);
 
-  /* ── Filtering ── */
-  const filteredServices = apiServices
-    .filter(service => {
-      const q = searchQuery.toLowerCase().trim();
-      const matchesQuery =
-        !q ||
-        service.title.toLowerCase().includes(q) ||
-        service.description.toLowerCase().includes(q) ||
-        service.provider.toLowerCase().includes(q);
+  /* ── Filtering (memoized to prevent unnecessary recalculations) ── */
+  const filteredServices = useMemo(() => 
+    apiServices
+      .filter(service => {
+        const q = searchQuery.toLowerCase().trim();
+        const matchesQuery =
+          !q ||
+          service.title.toLowerCase().includes(q) ||
+          service.description.toLowerCase().includes(q) ||
+          service.provider.toLowerCase().includes(q);
 
-      const matchesCategory =
-        !selectedCategory || service.category === selectedCategory;
+        const matchesCategory =
+          !selectedCategory || service.category === selectedCategory;
 
-      let matchesPrice = true;
-      if (priceRange) {
-        if (priceRange === '1000+') {
-          matchesPrice = service.price >= 1000;
-        } else {
-          const [min, max] = priceRange.split('-').map(Number);
-          matchesPrice = service.price >= min && service.price <= max;
+        let matchesPrice = true;
+        if (priceRange) {
+          if (priceRange === '1000+') {
+            matchesPrice = service.price >= 1000;
+          } else {
+            const [min, max] = priceRange.split('-').map(Number);
+            matchesPrice = service.price >= min && service.price <= max;
+          }
         }
-      }
 
-      const matchesRating = !minRating || service.rating >= parseFloat(minRating);
+        const matchesRating = !minRating || service.rating >= parseFloat(minRating);
 
-      return matchesQuery && matchesCategory && matchesPrice && matchesRating;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'rating':
-          return b.rating - a.rating;
-        case 'price-low':
-          return a.price - b.price;
-        case 'price-high':
-          return b.price - a.price;
-        case 'newest':
-          return b.id - a.id;
-        case 'popular':
-        default:
-          return b.reviewCount - a.reviewCount;
-      }
-    });
+        return matchesQuery && matchesCategory && matchesPrice && matchesRating;
+      })
+      .sort((a, b) => {
+        switch (sortBy) {
+          case 'rating':
+            return b.rating - a.rating;
+          case 'price-low':
+            return a.price - b.price;
+          case 'price-high':
+            return b.price - a.price;
+          case 'newest':
+            return b.id - a.id;
+          case 'popular':
+          default:
+            return b.reviewCount - a.reviewCount;
+        }
+      }),
+    [apiServices, searchQuery, selectedCategory, priceRange, minRating, sortBy]
+  );
 
   /* ── Pagination ── */
   const totalPages = Math.ceil(filteredServices.length / ITEMS_PER_PAGE);
