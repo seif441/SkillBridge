@@ -1,0 +1,91 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.Interfaces.IService;
+using SkillBridge.Domain.Models;
+
+namespace SkillBridge.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ClientController : ControllerBase
+    {
+        private readonly IClientService _service;
+
+        public ClientController(IClientService service)
+        {
+            _service = service;
+        }
+        [HttpGet("MaxPrice")]
+        public async Task<IActionResult> GetMaxPrice()
+        {
+            return Ok(await _service.GetMaxPrice());
+        }
+
+        [HttpGet("MinPrice")]
+        public async Task<IActionResult> GetMinPrice()
+        {
+            return Ok(await _service.GetMinPrice());
+        }
+
+        [HttpGet("MaxScore")]
+        public async Task<IActionResult> GetMaxScore()
+        {
+            return Ok(await _service.GetMaxScore());
+        }
+
+        [HttpGet("MinScore")]
+        public async Task<IActionResult> GetMinScore()
+        {
+            return Ok(await _service.GetMinScore());
+        }
+
+        [HttpPost("{ClientID}/AddOrder/{ServiceID}")]
+        [Authorize]
+        public async Task<IActionResult> AddOrder(int ServiceID, [FromBody] OrderDto order, int ClientID)
+        {
+            await _service.AddOrder(ServiceID, order, ClientID);
+            return Ok("Order added successfully");
+        }
+
+        [HttpPost("Filter")]
+        public async Task<IActionResult> BrowseService([FromBody] FilterDto filteredData)
+        {
+            var result = await _service.BrowseService(filteredData);
+            return Ok(result);
+        }
+
+        [HttpPost("Search")]
+        public async Task<IActionResult> SearchServices([FromBody] SearchDto Searchkey)
+        {
+                var result = await _service.SearchServices(Searchkey);
+                return Ok(result);
+ 
+        }
+
+        [HttpPost("{OrderID}/AddReview")]
+        public async Task<IActionResult> AddReview([FromBody] RatingDto Review, int OrderID)
+        {
+            await _service.AddReview(Review, OrderID);
+            return Ok("Review made succesfully");
+
+        }
+
+        [HttpPut("{RatingID}/UpdatetheReview")]
+        public async Task<IActionResult> UpdateReview([FromRoute] int RatingID, RatingDto UpdatedReview)
+        {
+            await _service.UpdateReview(RatingID, UpdatedReview);
+            return Ok("Updated Succesfully");
+        }
+
+        [HttpDelete("{RatingID}/DeletedReview")]
+        public async Task<IActionResult> DeleteReview(int RatingID)
+        {
+            await _service.DeleteReview(RatingID);
+            return Ok("Deleted Succesfully");
+        }
+
+
+    }
+}

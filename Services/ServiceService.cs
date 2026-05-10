@@ -1,4 +1,5 @@
-﻿using SkillBridge.Domain.DTOs;
+﻿using SkillBridge.Data;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Models;
@@ -9,6 +10,7 @@ namespace SkillBridge.Services
     {
         private readonly IRepository<Order> _Repo;
         private readonly IRepository<Service> _serviceRepo;
+
         public ServiceService(IRepository<Order> Repo, IRepository<Service> serviceRepo)
         {
             _Repo = Repo;
@@ -28,14 +30,14 @@ namespace SkillBridge.Services
                 Title = s.Title,
                 Orders = s.Orders.Select(o => new OrderDto
                 {
-                    ClientId = o.ClientId,
-                    ServiceId = o.ServiceId,
-                    Status = o.Status,
+                    //ClientId = o.ClientId,
+                    //ServiceId = o.ServiceId,
+                    //Status = o.Status,
                     RequirementsNote = o.RequirementsNote,
                     Deadline = o.Deadline,
-                    CreatedAt = o.CreatedAt,
-                    AcceptedAt = o.AcceptedAt,
-                    CompletedAt = o.CompletedAt
+                    //CreatedAt = o.CreatedAt,
+                    //AcceptedAt = o.AcceptedAt,
+                    //CompletedAt = o.CompletedAt
                 }).ToList()
             }).ToList();
         }

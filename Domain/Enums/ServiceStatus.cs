@@ -2,10 +2,10 @@
 {
     public enum ServiceStatus
     {
-        Pending,
-        Active,
-        Approved,  
-        Inactive,
-        Completed
+        Pending = 1,
+        Active = 2,
+        Approved = 3,  
+        Inactive = 4,
+        Completed = 5
     }
 }

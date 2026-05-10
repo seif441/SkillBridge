@@ -38,14 +38,14 @@ namespace SkillBridge.Services
             var orders = (await _Repo.GetAllAsync()).Where(o => o.ClientId == customerId);
             return orders.Select(o => new OrderDto
             {
-                ClientId = o.ClientId,
-                ServiceId = o.ServiceId,
-                Status = o.Status,
+                //ClientId = o.ClientId,
+                //ServiceId = o.ServiceId,
+                //Status = o.Status,
                 RequirementsNote = o.RequirementsNote,
                 Deadline = o.Deadline,
-                CreatedAt = o.CreatedAt,
-                AcceptedAt = o.AcceptedAt,
-                CompletedAt = o.CompletedAt
+                //CreatedAt = o.CreatedAt,
+                //AcceptedAt = o.AcceptedAt,
+                //CompletedAt = o.CompletedAt
             }).ToList();
         }
 
@@ -55,14 +55,14 @@ namespace SkillBridge.Services
             var orders = (await _Repo.GetAllAsync()).Where(o => o.ServiceId == serviceId);
             return orders.Select(o => new OrderDto
             {
-                ClientId = o.ClientId,
-                ServiceId = o.ServiceId,
-                Status = o.Status,
+                //ClientId = o.ClientId,
+                //ServiceId = o.ServiceId,
+                //Status = o.Status,
                 RequirementsNote = o.RequirementsNote,
                 Deadline = o.Deadline,
-                CreatedAt = o.CreatedAt,
-                AcceptedAt = o.AcceptedAt,
-                CompletedAt = o.CompletedAt
+                //CreatedAt = o.CreatedAt,
+                //AcceptedAt = o.AcceptedAt,
+                //CompletedAt = o.CompletedAt
             }).ToList();
         }
     }

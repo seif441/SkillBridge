@@ -14,7 +14,9 @@ namespace SkillBridge.Domain.Models
         public int DurationInDays { get; set; }
 
         public int? CategoryId { get; set; }
+       public decimal? Score { get; set; }
 
         public int ServiceProviderId { get; set; }
+     
     }
 }

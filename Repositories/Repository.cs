@@ -71,5 +71,38 @@ namespace SkillBridge.Repositories
             
             return await query.FirstOrDefaultAsync(criteria);
         }
+        public async Task<T> GetMinAsync<T> (string propertyName)
+        {
+            var minvalue=await  _table.MinAsync(e => EF.Property<T>(e, propertyName));
+           
+            if(minvalue== null)
+            {
+                throw new Exception("No entities found.");
+            }
+
+            return minvalue;
+
+        }
+
+        public async Task<T> GetMaxAsync<T>(string propertyName)
+        {
+           
+            var maxvalue = await _table.MaxAsync(e => EF.Property<T>(e, propertyName));
+
+            if (maxvalue == null)
+            {
+                throw new Exception("No entities found.");
+            }
+
+            return maxvalue;
+
+        }
+
+        public IQueryable<T> GetQueryable()
+        {
+            return _table.AsQueryable();
+        }
+
+
     }
 }
