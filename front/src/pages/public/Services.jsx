@@ -40,29 +40,37 @@ const Services = () => {
   }, []);
 
   useEffect(() => {
-    serviceAPI
-      .getServicesWithOrders()
-      .then(res => {
-        const data = res.data;
-        if (data && data.length > 0) {
-          const mapped = data.map(s => ({
-            id: s.id,
-            title: s.title,
-            description: s.description,
-            image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-            category: s.category?.name || 'Uncategorized',
-            provider: s.serviceProvider?.name || 'Service Provider',
-            providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
-            rating: 4.5,
-            reviewCount: 0,
-            price: s.price,
-            durationInDays: s.durationInDays,
-            badge: null,
-          }));
-          setApiServices(mapped);
+    const fetchServices = async () => {
+      try {
+        const categories = await categoryAPI.getAll();
+        if (categories.data && categories.data.length > 0) {
+          for (const category of categories.data) {
+            const res = await serviceAPI.getByCategory(category.id);
+            const data = res.data;
+            if (data && data.length > 0) {
+              const mapped = data.map(s => ({
+                id: s.id,
+                title: s.title,
+                description: s.description,
+                image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+                category: s.category?.name || 'Uncategorized',
+                provider: s.serviceProvider?.name || 'Service Provider',
+                providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
+                rating: 4.5,
+                reviewCount: 0,
+                price: s.price,
+                durationInDays: s.durationInDays,
+                badge: null,
+              }));
+              setApiServices(prev => [...prev, ...mapped]);
+            }
+          }
         }
-      })
-      .catch(() => { });
+      } catch (error) {
+        console.error('Error fetching services:', error);
+      }
+    };
+    fetchServices();
   }, []);
 
   /* Reset to page 1 when any filter changes */

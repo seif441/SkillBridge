@@ -31,7 +31,7 @@ const apiClient = axios.create({
 
 // Interceptor for adding auth token if available
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
