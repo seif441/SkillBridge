@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace SkillBridge.Migrations
 {
     /// <inheritdoc />
-    public partial class initial : Migration
+    public partial class intial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -30,14 +30,12 @@ namespace SkillBridge.Migrations
                 name: "Users",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
+                    ID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    FirstName = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
-                    LastName = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
-                    Fullname = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, computedColumnSql: "[FirstName] + ' ' + [LastName]", stored: true),
+                    Name = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    PasswordHash = table.Column<byte[]>(type: "varbinary(512)", maxLength: 512, nullable: true),
-                    PasswordSalt = table.Column<byte[]>(type: "varbinary(512)", maxLength: 512, nullable: true),
+                    PasswordHash = table.Column<byte[]>(type: "varbinary(512)", maxLength: 512, nullable: false),
+                    PasswordSalt = table.Column<byte[]>(type: "varbinary(512)", maxLength: 512, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(getutcdate())"),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(getutcdate())"),
                     Role = table.Column<int>(type: "int", nullable: false),
@@ -48,7 +46,7 @@ namespace SkillBridge.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.Id);
+                    table.PrimaryKey("PK_Users", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
@@ -71,13 +69,13 @@ namespace SkillBridge.Migrations
                         name: "FK_Messages_Users_RecieverId",
                         column: x => x.RecieverId,
                         principalTable: "Users",
-                        principalColumn: "Id",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Messages_Users_SenderId",
                         column: x => x.SenderId,
                         principalTable: "Users",
-                        principalColumn: "Id",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -111,7 +109,7 @@ namespace SkillBridge.Migrations
                         name: "FK_Services_Users_ServiceProviderId",
                         column: x => x.ServiceProviderId,
                         principalTable: "Users",
-                        principalColumn: "Id",
+                        principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -137,7 +135,7 @@ namespace SkillBridge.Migrations
                         name: "FK_Orders_Client",
                         column: x => x.ClientId,
                         principalTable: "Users",
-                        principalColumn: "Id");
+                        principalColumn: "ID");
                     table.ForeignKey(
                         name: "FK_Orders_Service",
                         column: x => x.ServiceId,
