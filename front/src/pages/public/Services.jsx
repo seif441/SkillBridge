@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { categoryAPI, serviceAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import ServiceCard from '../../components/services/ServiceCard';
@@ -8,10 +8,6 @@ import SearchBar from '../../components/common/SearchBar';
 import ServiceFilters from '../../components/services/ServiceFilters';
 import Pagination from '../../components/common/Pagination';
 // import { categories as mockCategories, featuredServices } from '../../data/mockData';
-
-const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5005',
-});
 
 const ITEMS_PER_PAGE = 6;
 
@@ -26,8 +22,8 @@ const Services = () => {
   const [apiServices, setApiServices] = useState([]);
 
   useEffect(() => {
-    axiosInstance
-      .get('/api/Category')
+    categoryAPI
+      .getAll()
       .then(res => {
         const data = res.data;
         if (data && data.length > 0) {
@@ -44,8 +40,8 @@ const Services = () => {
   }, []);
 
   useEffect(() => {
-    axiosInstance
-      .get('/api/Service')
+    serviceAPI
+      .getServicesWithOrders()
       .then(res => {
         const data = res.data;
         if (data && data.length > 0) {

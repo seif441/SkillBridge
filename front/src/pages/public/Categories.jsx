@@ -1,22 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { categoryAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CategoryCard from '../../components/services/CategoryCard';
 // import { categories as mockCategories } from '../../data/mockData';
-
-const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5005',
-});
 
 const Categories = () => {
   const [apiCategories, setApiCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    axiosInstance
-      .get('/api/Category')
+    categoryAPI
+      .getAll()
       .then(res => {
         const data = res.data;
         if (data && data.length > 0) {
