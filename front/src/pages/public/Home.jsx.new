@@ -1,0 +1,206 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import Navbar from '../../components/layout/Navbar';
+import Footer from '../../components/layout/Footer';
+import CategoryCard from '../../components/services/CategoryCard';
+import ServiceCard from '../../components/services/ServiceCard';
+import Button from '../../components/common/Button';
+import heroImg from '../../assets/hero-illustration.png';
+// import { categories as mockCategories, featuredServices, steps } from '../../data/mockData';
+
+const axiosInstance = axios.create({
+  baseURL: 'http://localhost:5005',
+});
+
+const Home = () => {
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [apiCategories, setApiCategories] = useState([]);
+  const [apiServices, setApiServices] = useState([]);
+
+  useEffect(() => {
+    axiosInstance
+      .get('/api/Category')
+      .then(res => {
+        const data = res.data;
+        if (data && data.length > 0) {
+          const mapped = data.map(c => ({
+            icon: c.iconUrl || '📌',
+            title: c.name,
+            description: c.slug || 'Explore this category',
+            count: 0,
+          }));
+          setApiCategories(mapped);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  useEffect(() => {
+    axiosInstance
+      .get('/api/Service')
+      .then(res => {
+        const data = res.data;
+        if (data && data.length > 0) {
+          const mapped = data.map(s => ({
+            id: s.id,
+            title: s.title,
+            description: s.description,
+            image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+            category: s.category?.name || 'Uncategorized',
+            provider: s.serviceProvider?.name || 'Service Provider',
+            providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
+            rating: 4.5,
+            reviewCount: 0,
+            price: s.price,
+            durationInDays: s.durationInDays,
+            badge: null,
+          }));
+          setApiServices(mapped);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  const previewCategories = apiCategories.slice(0, 3);
+  const previewServices = apiServices.length > 0 ? apiServices.slice(0, 3) : [];
+
+  return (
+    <>
+      <Navbar />
+
+      {/* ── Hero Section ── */}
+      <section className="hero-section" id="hero">
+        <div className="container">
+          <div className="hero-content">
+            <div className="hero-text animate-fade-in-up">
+              <h1>
+                Find Skilled Service{' '}
+                <span className="gradient-text">Providers Easily</span>
+              </h1>
+              <p>
+                SkillBridge connects you with top-tier professionals across every
+                creative and technical discipline. Get your projects done faster,
+                better, and with confidence.
+              </p>
+
+              <div className="hero-stats">
+                <div className="hero-stat">
+                  <span className="hero-stat-value">12K+</span>
+                  <span className="hero-stat-label">Active Freelancers</span>
+                </div>
+                <div className="hero-stat">
+                  <span className="hero-stat-value">8K+</span>
+                  <span className="hero-stat-label">Projects Done</span>
+                </div>
+                <div className="hero-stat">
+                  <span className="hero-stat-value">98%</span>
+                  <span className="hero-stat-label">Satisfaction Rate</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-image animate-fade-in-up animate-delay-2">
+              <div className="hero-image-glow"></div>
+              <img
+                src={heroImg}
+                alt="SkillBridge service marketplace illustration"
+                width="560"
+                height="560"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Popular Categories (Preview) ── */}
+      <section className="categories-section section">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-badge">Explore</span>
+            <h2 className="section-title">
+              Popular <span className="gradient-text">Categories</span>
+            </h2>
+            <p className="section-subtitle">
+              Discover top service categories and find the perfect professional
+              for your next project.
+            </p>
+          </div>
+          <div className="categories-grid">
+            {previewCategories.map((cat, index) => (
+              <CategoryCard
+                key={cat.title}
+                icon={cat.icon}
+                title={cat.title}
+                description={cat.description}
+                count={cat.count}
+                delay={(index % 4) + 1}
+              />
+            ))}
+          </div>
+          <div className="section-cta">
+            <Link to="/categories" className="btn btn-secondary">
+              View All Categories →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Featured Services (Preview) ── */}
+      <section className="services-section section">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-badge">Handpicked</span>
+            <h2 className="section-title">
+              Featured <span className="gradient-text">Services</span>
+            </h2>
+            <p className="section-subtitle">
+              Browse our curated selection of top-rated services from verified
+              professionals ready to deliver exceptional results.
+            </p>
+          </div>
+          <div className="services-grid">
+            {previewServices.map((service) => (
+              <ServiceCard key={service.id} service={service} />
+            ))}
+          </div>
+          <div className="section-cta">
+            <Link to="/services" className="btn btn-secondary">
+              View All Services →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── How It Works ── */}
+      <section className="how-it-works section" id="how-it-works">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-badge">Simple Process</span>
+            <h2 className="section-title">
+              How It <span className="gradient-text">Works</span>
+            </h2>
+            <p className="section-subtitle">
+              Getting started with SkillBridge is easy. Follow these three simple
+              steps to find and hire the perfect professional.
+            </p>
+          </div>
+          <div className="steps-grid">
+            {/* {steps.map((step) => (
+              <div className="step-card" key={step.number}>
+                <div className="step-number">{step.number}</div>
+                <div className="step-icon">{step.icon}</div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </div>
+            ))} */}
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </>
+  );
+};
+
+export default Home;

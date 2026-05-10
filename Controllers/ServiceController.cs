@@ -26,16 +26,11 @@ namespace SkillBridge.Controllers
             var services = _serviceService.GetServicesWithOrdersAsync;
             return Ok(services);
         }
-        [HttpGet("{serviceId}")]
-        public async Task<IActionResult> GetServiceById(int serviceId)
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllServices()
         {
-            var service = await _serviceService.GetServiceByIdAsync(serviceId);
-            return Ok(service);
-        }
-        [HttpGet("Service-by-category/{categoryId}")]
-        public async Task<IActionResult> GetServicesByCategoryId(int categoryId)
-        {
-            var services = await _serviceService.GetServicesWithCategoryIdAsync(categoryId);
+            var services = await _serviceService.GetAllServicesAsync();
             return Ok(services);
         }
     }

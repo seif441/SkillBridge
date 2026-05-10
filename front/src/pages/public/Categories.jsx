@@ -4,24 +4,17 @@ import axios from 'axios';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CategoryCard from '../../components/services/CategoryCard';
-import { categories as mockCategories } from '../../data/mockData';
+// import { categories as mockCategories } from '../../data/mockData';
 
-// Backend connection: Configure axios to connect to your backend API
-// Update the baseURL below to match your backend server URL and port
-// Example: http://localhost:5005 or http://your-backend-domain.com:port
 const axiosInstance = axios.create({
   baseURL: 'http://localhost:5005',
 });
 
 const Categories = () => {
-  const [apiCategories, setApiCategories] = useState(mockCategories);
+  const [apiCategories, setApiCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  /* Fetch real categories from the backend (falls back to mock data on error) */
   useEffect(() => {
-    // Backend connection: Making a GET request to /api/Category endpoint
-    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
-    // To change backend: Update baseURL in the axiosInstance configuration above
     axiosInstance
       .get('/api/Category')
       .then(res => {
@@ -36,7 +29,7 @@ const Categories = () => {
           setApiCategories(mapped);
         }
       })
-      .catch(() => { /* silently keep mock data if backend is offline */ });
+      .catch(() => { });
   }, []);
 
   /* Filter categories by search */

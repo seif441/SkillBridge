@@ -7,11 +7,8 @@ import ServiceCard from '../../components/services/ServiceCard';
 import SearchBar from '../../components/common/SearchBar';
 import ServiceFilters from '../../components/services/ServiceFilters';
 import Pagination from '../../components/common/Pagination';
-import { categories as mockCategories, featuredServices } from '../../data/mockData';
+// import { categories as mockCategories, featuredServices } from '../../data/mockData';
 
-// Backend connection: Configure axios to connect to your backend API
-// Update the baseURL below to match your backend server URL and port
-// Example: http://localhost:5005 or http://your-backend-domain.com:port
 const axiosInstance = axios.create({
   baseURL: 'http://localhost:5005',
 });
@@ -25,13 +22,10 @@ const Services = () => {
   const [minRating, setMinRating] = useState('');
   const [sortBy, setSortBy] = useState('popular');
   const [currentPage, setCurrentPage] = useState(1);
-  const [apiCategories, setApiCategories] = useState(mockCategories);
+  const [apiCategories, setApiCategories] = useState([]);
+  const [apiServices, setApiServices] = useState([]);
 
-  /* Fetch real categories for the filter dropdown */
   useEffect(() => {
-    // Backend connection: Making a GET request to /api/Category endpoint
-    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
-    // To change backend: Update baseURL in the axiosInstance configuration above
     axiosInstance
       .get('/api/Category')
       .then(res => {
@@ -49,13 +43,39 @@ const Services = () => {
       .catch(() => { });
   }, []);
 
+  useEffect(() => {
+    axiosInstance
+      .get('/api/Service')
+      .then(res => {
+        const data = res.data;
+        if (data && data.length > 0) {
+          const mapped = data.map(s => ({
+            id: s.id,
+            title: s.title,
+            description: s.description,
+            image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+            category: s.category?.name || 'Uncategorized',
+            provider: s.serviceProvider?.name || 'Service Provider',
+            providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
+            rating: 4.5,
+            reviewCount: 0,
+            price: s.price,
+            durationInDays: s.durationInDays,
+            badge: null,
+          }));
+          setApiServices(mapped);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
   /* Reset to page 1 when any filter changes */
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedCategory, priceRange, minRating, sortBy]);
 
   /* ── Filtering ── */
-  const filteredServices = featuredServices
+  const filteredServices = apiServices
     .filter(service => {
       const q = searchQuery.toLowerCase().trim();
       const matchesQuery =
@@ -67,7 +87,6 @@ const Services = () => {
       const matchesCategory =
         !selectedCategory || service.category === selectedCategory;
 
-      /* Price range filter */
       let matchesPrice = true;
       if (priceRange) {
         if (priceRange === '1000+') {
@@ -78,12 +97,10 @@ const Services = () => {
         }
       }
 
-      /* Rating filter */
       const matchesRating = !minRating || service.rating >= parseFloat(minRating);
 
       return matchesQuery && matchesCategory && matchesPrice && matchesRating;
     })
-    /* ── Sorting ── */
     .sort((a, b) => {
       switch (sortBy) {
         case 'rating':

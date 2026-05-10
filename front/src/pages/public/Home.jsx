@@ -7,25 +7,18 @@ import CategoryCard from '../../components/services/CategoryCard';
 import ServiceCard from '../../components/services/ServiceCard';
 import Button from '../../components/common/Button';
 import heroImg from '../../assets/hero-illustration.png';
-import { categories as mockCategories, featuredServices, steps } from '../../data/mockData';
+// import { categories as mockCategories, featuredServices, steps } from '../../data/mockData';
 
-// Backend connection: Configure axios to connect to your backend API
-// Update the baseURL below to match your backend server URL and port
-// Example: http://localhost:5005 or http://your-backend-domain.com:port
 const axiosInstance = axios.create({
   baseURL: 'http://localhost:5005',
 });
 
-/* ── Home Page ── */
 const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [apiCategories, setApiCategories] = useState(mockCategories);
+  const [apiCategories, setApiCategories] = useState([]);
+  const [apiServices, setApiServices] = useState([]);
 
-  /* Fetch real categories from the backend (falls back to mock data on error) */
   useEffect(() => {
-    // Backend connection: Making a GET request to /api/Category endpoint
-    // Axios automatically includes the baseURL (http://localhost:5005) before the endpoint
-    // To change backend: Update baseURL in the axiosInstance configuration above
     axiosInstance
       .get('/api/Category')
       .then(res => {
@@ -40,12 +33,37 @@ const Home = () => {
           setApiCategories(mapped);
         }
       })
-      .catch(() => { /* silently keep mock data if backend is offline */ });
+      .catch(() => { });
   }, []);
 
-  /* Show only a preview (first 3) on the home page */
+  useEffect(() => {
+    axiosInstance
+      .get('/api/Service')
+      .then(res => {
+        const data = res.data;
+        if (data && data.length > 0) {
+          const mapped = data.map(s => ({
+            id: s.id,
+            title: s.title,
+            description: s.description,
+            image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+            category: s.category?.name || 'Uncategorized',
+            provider: s.serviceProvider?.name || 'Service Provider',
+            providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
+            rating: 4.5,
+            reviewCount: 0,
+            price: s.price,
+            durationInDays: s.durationInDays,
+            badge: null,
+          }));
+          setApiServices(mapped);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
   const previewCategories = apiCategories.slice(0, 3);
-  const previewServices = featuredServices.slice(0, 3);
+  const previewServices = apiServices.length > 0 ? apiServices.slice(0, 3) : [];
 
   return (
     <>
@@ -65,8 +83,6 @@ const Home = () => {
                 creative and technical discipline. Get your projects done faster,
                 better, and with confidence.
               </p>
-
-
 
               <div className="hero-stats">
                 <div className="hero-stat">
@@ -170,14 +186,14 @@ const Home = () => {
             </p>
           </div>
           <div className="steps-grid">
-            {steps.map((step) => (
+            {/* {steps.map((step) => (
               <div className="step-card" key={step.number}>
                 <div className="step-number">{step.number}</div>
                 <div className="step-icon">{step.icon}</div>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
               </div>
-            ))}
+            ))} */}
           </div>
         </div>
       </section>
