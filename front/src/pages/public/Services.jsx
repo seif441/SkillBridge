@@ -24,12 +24,10 @@ const Services = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        // Fetch all categories with their services in one call
         const response = await categoryAPI.getAllWithServices();
         const categoriesWithServices = response.data;
         
         if (categoriesWithServices && categoriesWithServices.length > 0) {
-          // Extract categories for filter dropdown
           const mapped = categoriesWithServices.map(c => ({
             icon: c.iconUrl || '📌',
             title: c.name,
@@ -38,7 +36,6 @@ const Services = () => {
           }));
           setApiCategories(mapped);
 
-          // Flatten all services from all categories
           const allServices = [];
           categoriesWithServices.forEach(category => {
             if (category.services && category.services.length > 0) {
@@ -49,10 +46,10 @@ const Services = () => {
                   description: service.description,
                   image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
                   category: category.name,
-                  provider: service.serviceProvider?.name || 'Service Provider',
-                  providerInitials: (service.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
-                  rating: 4.5,
-                  reviewCount: 0,
+                  provider: 'Loading...',
+                  providerInitials: 'SP',
+                  rating: service.score || 0,
+                  reviewCount: service.reviewCount || 0,
                   price: service.price,
                   durationInDays: service.durationInDays,
                   badge: null,
@@ -61,6 +58,29 @@ const Services = () => {
             }
           });
           setApiServices(allServices);
+
+          // Fetch provider names for each service
+          const servicesWithProviders = await Promise.all(
+            allServices.map(async (service) => {
+              try {
+                const detailResponse = await serviceAPI.getById(service.id);
+                const providerName = detailResponse.data?.providerName || 'Service Provider';
+                return {
+                  ...service,
+                  provider: providerName,
+                  providerInitials: providerName.split(' ').map(n => n[0]).join(''),
+                };
+              } catch (err) {
+                return {
+                  ...service,
+                  provider: 'Service Provider',
+                  providerInitials: 'SP',
+                };
+              }
+            })
+          );
+
+          setApiServices(servicesWithProviders);
         }
       } catch (error) {
         console.error('Error fetching services:', error);

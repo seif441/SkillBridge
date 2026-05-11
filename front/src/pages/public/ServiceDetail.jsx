@@ -74,11 +74,12 @@ const ServiceDetail = () => {
           description: serviceData.description,
           image: serviceData.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
           category: categoryName,
-          provider: serviceData.serviceProvider?.name || 'Service Provider',
-          providerInitials: (serviceData.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
+          provider: serviceData.providerName || 'Service Provider',
+          providerInitials: (serviceData.providerName || 'SP').split(' ').map(n => n[0]).join(''),
           providerEmail: serviceData.serviceProvider?.email || 'contact@provider.com',
           providerPhone: serviceData.serviceProvider?.phone || '+1 (555) 000-0000',
-          rating: serviceData.rating || 4.5,
+          portfolioUrl: serviceData.portfolioUrl || null,
+          rating: serviceData.score || 0,
           reviewCount: serviceData.reviewCount || 0,
           price: serviceData.price,
           durationInDays: serviceData.durationInDays,
@@ -109,6 +110,20 @@ const ServiceDetail = () => {
     const hasHalf = clamped % 1 >= 0.5;
     const empty = 5 - full - (hasHalf ? 1 : 0);
     return '★'.repeat(full) + (hasHalf ? '½' : '') + '☆'.repeat(empty);
+  };
+
+  /**
+   * Handle Get Started button click
+   * Checks if user is logged in, redirects to login if not
+   */
+  const handleGetStarted = () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    // TODO: Open order/request modal
+    console.log('Opening order request form for service:', service.id);
   };
 
   // Loading state
@@ -239,11 +254,13 @@ const ServiceDetail = () => {
 
                 {/* Action Buttons */}
                 <div className="pricing-actions">
-                  <Button variant="primary" size="lg" style={{ width: '100%' }}>
-                    Get Started
-                  </Button>
-                  <Button variant="secondary" size="lg" style={{ width: '100%' }}>
-                    Contact Provider
+                  <Button 
+                    variant="primary" 
+                    size="lg" 
+                    style={{ width: '100%' }}
+                    onClick={handleGetStarted}
+                  >
+                    Request Service
                   </Button>
                 </div>
               </div>
@@ -275,6 +292,14 @@ const ServiceDetail = () => {
                     <span className="contact-icon">📱</span>
                     <a href={`tel:${service.providerPhone}`}>{service.providerPhone}</a>
                   </div>
+                  {service.portfolioUrl && (
+                    <div className="contact-item">
+                      <span className="contact-icon">🔗</span>
+                      <a href={service.portfolioUrl} target="_blank" rel="noopener noreferrer">
+                        View Portfolio
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Provider Stats */}

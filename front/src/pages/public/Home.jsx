@@ -61,10 +61,10 @@ const Home = () => {
                   description: service.description,
                   image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
                   category: category.name,
-                  provider: service.serviceProvider?.name || 'Service Provider',
-                  providerInitials: (service.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
-                  rating: 4.5,
-                  reviewCount: 0,
+                  provider: 'Loading...',
+                  providerInitials: 'SP',
+                  rating: service.score || 0,
+                  reviewCount: service.reviewCount || 0,
                   price: service.price,
                   durationInDays: service.durationInDays,
                   badge: null,
@@ -73,6 +73,29 @@ const Home = () => {
             }
           });
           setApiServices(allServices);
+
+          // Fetch provider names for each service
+          const servicesWithProviders = await Promise.all(
+            allServices.map(async (service) => {
+              try {
+                const detailResponse = await serviceAPI.getById(service.id);
+                const providerName = detailResponse.data?.providerName || 'Service Provider';
+                return {
+                  ...service,
+                  provider: providerName,
+                  providerInitials: providerName.split(' ').map(n => n[0]).join(''),
+                };
+              } catch (err) {
+                return {
+                  ...service,
+                  provider: 'Service Provider',
+                  providerInitials: 'SP',
+                };
+              }
+            })
+          );
+
+          setApiServices(servicesWithProviders);
         }
       } catch (err) {
         console.error('Error fetching services:', err);
