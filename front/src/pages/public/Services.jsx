@@ -22,24 +22,6 @@ const Services = () => {
   const [apiServices, setApiServices] = useState([]);
 
   useEffect(() => {
-    categoryAPI
-      .getAll()
-      .then(res => {
-        const data = res.data;
-        if (data && data.length > 0) {
-          const mapped = data.map(c => ({
-            icon: c.iconUrl || '📌',
-            title: c.name,
-            description: c.slug || 'Explore this category',
-            count: 0,
-          }));
-          setApiCategories(mapped);
-        }
-      })
-      .catch(() => { });
-  }, []);
-
-  useEffect(() => {
     const fetchServices = async () => {
       try {
         // Fetch all categories with their services in one call
@@ -47,7 +29,16 @@ const Services = () => {
         const categoriesWithServices = response.data;
         
         if (categoriesWithServices && categoriesWithServices.length > 0) {
-          // Flatten the nested structure: extract all services from all categories
+          // Extract categories for filter dropdown
+          const mapped = categoriesWithServices.map(c => ({
+            icon: c.iconUrl || '📌',
+            title: c.name,
+            description: c.slug || 'Explore this category',
+            count: (c.services && c.services.length) || 0,
+          }));
+          setApiCategories(mapped);
+
+          // Flatten all services from all categories
           const allServices = [];
           categoriesWithServices.forEach(category => {
             if (category.services && category.services.length > 0) {
@@ -58,8 +49,8 @@ const Services = () => {
                   description: service.description,
                   image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
                   category: category.name,
-                  provider: service.providerName || 'Service Provider',
-                  providerInitials: (service.providerName || 'SP').split(' ').map(n => n[0]).join(''),
+                  provider: service.serviceProvider?.name || 'Service Provider',
+                  providerInitials: (service.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
                   rating: 4.5,
                   reviewCount: 0,
                   price: service.price,

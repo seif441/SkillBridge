@@ -10,6 +10,15 @@ const Categories = () => {
   const [apiCategories, setApiCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
 
+  const categoryIcons = {
+    'web-development': '💻',
+    'graphic-design': '🎨',
+    'video-editing': '🎬',
+    'ai-ml': '🤖',
+    'mobile-apps': '📱',
+    'ui-ux': '✨',
+  };
+
   useEffect(() => {
     const fetchCategoriesWithCounts = async () => {
       try {
@@ -19,7 +28,7 @@ const Categories = () => {
         
         if (categoriesData && categoriesData.length > 0) {
           const mapped = categoriesData.map(c => ({
-            icon: c.icon || c.iconUrl || '📌',
+            icon: categoryIcons[c.slug] || '📌',
             title: c.name,
             description: c.slug || 'Explore this category',
             count: (c.services && c.services.length) || 0, // Count services in this category
@@ -96,7 +105,7 @@ const Categories = () => {
               <div className="categories-grid">
                 {filtered.map((cat, index) => (
                   <CategoryCard
-                    key={cat.title}
+                    key={`${cat.title}-${index}`}
                     icon={cat.icon}
                     title={cat.title}
                     description={cat.description}
