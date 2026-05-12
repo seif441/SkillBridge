@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { serviceAPI, categoryAPI } from '../../services/api';
+import { jwtDecode } from 'jwt-decode';
+import { serviceAPI, categoryAPI, orderAPI } from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import Button from '../../components/common/Button';
@@ -21,6 +22,7 @@ const ServiceDetail = () => {
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   /**
    * Fetch service details on component mount
@@ -72,7 +74,9 @@ const ServiceDetail = () => {
           id: serviceData.id,
           title: serviceData.title,
           description: serviceData.description,
-          image: serviceData.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+          image: serviceData.imageBytes 
+            ? `data:image/jpeg;base64,${serviceData.imageBytes}` 
+            : 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
           category: categoryName,
           provider: serviceData.providerName || 'Service Provider',
           providerInitials: (serviceData.providerName || 'SP').split(' ').map(n => n[0]).join(''),
@@ -113,17 +117,39 @@ const ServiceDetail = () => {
   };
 
   /**
-   * Handle Get Started button click
-   * Checks if user is logged in, redirects to login if not
+   * Handle Request Service button click
+   * Sends service request to provider
    */
-  const handleGetStarted = () => {
+  const handleGetStarted = async () => {
     const token = localStorage.getItem('token');
     if (!token) {
       navigate('/login');
       return;
     }
-    // TODO: Open order/request modal
-    console.log('Opening order request form for service:', service.id);
+
+    try {
+      setSubmitting(true);
+      
+      const decoded = jwtDecode(token);
+      const clientId = decoded.nameid || decoded.sub;
+      
+      if (!clientId) {
+        alert(' Unable to identify user. Please log in again.');
+        return;
+      }
+
+      await orderAPI.create(clientId, service.id, {
+        requirementsNote: '',
+        deadline: null,
+      });
+
+      alert(' Request sent to provider.');
+    } catch (err) {
+      console.error('Error sending request:', err);
+      alert(' Failed to send request. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Loading state
@@ -259,8 +285,9 @@ const ServiceDetail = () => {
                     size="lg" 
                     style={{ width: '100%' }}
                     onClick={handleGetStarted}
+                    disabled={submitting}
                   >
-                    Request Service
+                    {submitting ? 'Sending Request...' : 'Request Service'}
                   </Button>
                 </div>
               </div>

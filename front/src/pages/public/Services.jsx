@@ -44,7 +44,9 @@ const Services = () => {
                   id: service.id,
                   title: service.title,
                   description: service.description,
-                  image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+                  image: service.imageBytes 
+                    ? `data:image/jpeg;base64,${service.imageBytes}` 
+                    : 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
                   category: category.name,
                   provider: 'Loading...',
                   providerInitials: 'SP',

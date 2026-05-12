@@ -23,7 +23,7 @@ import axios from 'axios';
 // Create axios instance with base URL pointing to backend
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5005',
-  timeout: 10000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -57,6 +57,12 @@ export const serviceAPI = {
   getByCategory: (categoryId) => apiClient.get(`/api/Service/Service-by-category/${categoryId}`),
   getOrdersCount: (serviceId) => apiClient.get('/api/Service/orders/count', { params: { serviceId } }),
   getServicesWithOrders: () => apiClient.get('/api/Service/services-with-orders'),
+};
+
+// Order API calls
+export const orderAPI = {
+  create: (clientId, serviceId, orderData) => 
+    apiClient.post(`/api/Client/${clientId}/AddOrder/${serviceId}`, orderData),
 };
 
 export default apiClient;

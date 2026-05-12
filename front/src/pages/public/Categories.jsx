@@ -20,28 +20,27 @@ const Categories = () => {
   };
 
   useEffect(() => {
-    const fetchCategoriesWithCounts = async () => {
-      try {
-        // Fetch categories with their services - gives us service counts for free!
-        const response = await categoryAPI.getAllWithServices();
-        const categoriesData = response.data;
-        
-        if (categoriesData && categoriesData.length > 0) {
-          const mapped = categoriesData.map(c => ({
-            icon: categoryIcons[c.slug] || '📌',
-            title: c.name,
-            description: c.slug || 'Explore this category',
-            count: (c.services && c.services.length) || 0, // Count services in this category
-          }));
-          setApiCategories(mapped);
-        }
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-      }
-    };
+  const fetchCategories = async () => {
+    try {
+      const response = await categoryAPI.getAll();
 
-    fetchCategoriesWithCounts();
-  }, []);
+      const mapped = response.data.map((c) => ({
+        id: c.id,
+        icon: c.iconUrl || categoryIcons[c.slug] || '📌',
+        title: c.name,
+        description: c.slug
+          ? c.slug.replace(/-/g, ' ')
+          : 'Explore this category',
+      }));
+
+      setApiCategories(mapped);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
+  fetchCategories();
+}, []);
 
   /* Filter categories by search */
   const filtered = apiCategories.filter(cat => {

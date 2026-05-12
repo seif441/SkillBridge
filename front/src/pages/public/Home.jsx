@@ -26,7 +26,7 @@ const Home = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await categoryAPI.getAllWithServices();
+        const response = await categoryAPI.getAll();
         const data = response.data;
         if (data && data.length > 0) {
           const mapped = data.map(c => ({
