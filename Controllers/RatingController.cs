@@ -18,11 +18,21 @@ namespace SkillBridge.Controllers
         [HttpGet("AvgScore")]
         public async Task<IActionResult> CalculateAvgScore(int serviceID)
         {
-            var result =await _Rating.CalculateAvgScore(serviceID);
-            return Ok(new
+            try
+            {
+                var result = await _Rating.CalculateAvgScore(serviceID);
+                return Ok(new
                 {
-                    AvgScore=result
+                    AvgScore = result
                 });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
 
         }
     }

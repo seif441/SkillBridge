@@ -110,6 +110,7 @@ namespace SkillBridge.Services
                 Price = s.Price,
                 DurationInDays = s.DurationInDays,
                 CategoryId = s.CategoryId,
+                Id=s.Id
             }).ToList();
         }
     }

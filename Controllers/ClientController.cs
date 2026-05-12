@@ -20,25 +20,66 @@ namespace SkillBridge.Controllers
         [HttpGet("MaxPrice")]
         public async Task<IActionResult> GetMaxPrice()
         {
-            return Ok(await _service.GetMaxPrice());
+            try
+            {
+                return Ok(await _service.GetMaxPrice());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("MinPrice")]
         public async Task<IActionResult> GetMinPrice()
         {
-            return Ok(await _service.GetMinPrice());
+            try
+            {
+                return Ok(await _service.GetMinPrice());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("MaxScore")]
         public async Task<IActionResult> GetMaxScore()
         {
-            return Ok(await _service.GetMaxScore());
+            try
+            {
+                return Ok(await _service.GetMaxScore());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("MinScore")]
         public async Task<IActionResult> GetMinScore()
         {
-            return Ok(await _service.GetMinScore());
+            try
+            {
+                return Ok(await _service.GetMinScore());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
+
         }
 
         [HttpPost("{ClientID}/AddOrder/{ServiceID}")]

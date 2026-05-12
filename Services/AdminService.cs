@@ -97,10 +97,13 @@ namespace SkillBridge.Services
 
             return providers.Select(p => new ServiceProviderDto
             {
-                Bio = p.Bio,
-                PortfolioUrl = p.PortfolioUrl,
+                //Bio = p.Bio,
+                //PortfolioUrl = p.PortfolioUrl,
                 TotalEarnings = p.TotalEarnings,
-                
+                Name = p.Name,
+                CreatedAt = p.CreatedAt,
+                Email =p.Email,
+                ID=p.ID,
 
                 Services = p.Services?.Select(s => new ServiceDto
                 {
@@ -154,6 +157,9 @@ namespace SkillBridge.Services
                 Bio = p.Bio,
                 PortfolioUrl = p.PortfolioUrl,
                 TotalEarnings = p.TotalEarnings,
+                Name = p.Name,
+                CreatedAt = p.CreatedAt,
+                Email = p.Email,
                 Services = p.Services?.Select(s => new ServiceDto
                 {
                     Description = s.Description,

@@ -17,26 +17,67 @@ namespace SkillBridge.Controllers
         [HttpPut("CancelOrder/{orderId}")]
         public async Task<IActionResult> CancelOrder(int orderId)
         {
-            await _orderService.CancelOrderAsync(orderId);
-            return Ok("Order cancelled successfully.");
+            try
+            {
+                await _orderService.CancelOrderAsync(orderId);
+                return Ok("Order cancelled successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
         [HttpPut("CompleteOrder/{orderId}")]
         public async Task<IActionResult> CompleteOrder(int orderId)
         {
-            await _orderService.CompleteOrderAsync(orderId);
-            return Ok("Order completed successfully.");
+            try
+            {
+                await _orderService.CompleteOrderAsync(orderId);
+                return Ok("Order completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
         [HttpGet("GetOrdersByCustomerId/{customerId}")]
         public async Task<IActionResult> GetOrdersByCustomerId(int customerId)
         {
-            var orders = await _orderService.GetOrdersByCustomerIdAsync(customerId);
-            return Ok(orders);
+            try
+            {
+                var orders = await _orderService.GetOrdersByCustomerIdAsync(customerId);
+                return Ok(orders);
+            }
+               catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
+        
         [HttpGet("GetOrdersByServiceId/{serviceId}")]
         public async Task<IActionResult> GetOrdersByServiceId(int serviceId)
         {
-            var orders = await _orderService.GetOrdersByServiceIdAsync(serviceId);
-            return Ok(orders);
+            try
+            {
+                var orders = await _orderService.GetOrdersByServiceIdAsync(serviceId);
+                return Ok(orders);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
     }
 }

@@ -3,7 +3,6 @@ namespace SkillBridge.Domain.Models
 {
     public class Provider : User
     {
-
     public string Bio { get; set; }
     public string? PortfolioUrl { get; set; }
     public decimal TotalEarnings { get; set; }

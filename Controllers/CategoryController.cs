@@ -21,56 +21,126 @@ namespace SkillBridge.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            return Ok(await _service.GetAllAsync());
+            try
+            {
+                return Ok(await _service.GetAllAsync());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var result = await _service.GetByIdAsync(id);
+            try
+            {
+                var result = await _service.GetByIdAsync(id);
 
-            if (result == null)
-                return NotFound();
+                if (result == null)
+                    return NotFound();
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(CategoryDto dto)
         {
-            await _service.CreateAsync(dto);
-            return Ok("Created Successfully");
+            try
+            {
+                await _service.CreateAsync(dto);
+                return Ok("Created Successfully");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, CategoryDto dto)
         {
-            await _service.UpdateAsync(id, dto);
-            return Ok("Updated Successfully");
+            try
+            {
+                await _service.UpdateAsync(id, dto);
+                return Ok("Updated Successfully");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _service.DeleteAsync(id);
-            return Ok("Deleted Successfully");
+            try
+            {
+                await _service.DeleteAsync(id);
+                return Ok("Deleted Successfully");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
         [HttpGet("with-services")]
         public async Task<IActionResult> GetAllWithServices()
         {
-            var result = await _service.GetAllWithServicesAsync();
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAllWithServicesAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("{id}/with-services")]
         public async Task<IActionResult> GetByIdWithServices(int id)
         {
-            var result = await _service.GetByIdWithServicesAsync(id);
+            try
+            {
+                var result = await _service.GetByIdWithServicesAsync(id);
 
-            if (result == null)
-                return NotFound();
+                if (result == null)
+                    return NotFound();
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
     }
