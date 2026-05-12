@@ -14,48 +14,94 @@ const Home = () => {
   const [apiCategories, setApiCategories] = useState([]);
   const [apiServices, setApiServices] = useState([]);
 
+  const categoryIcons = {
+    'web-development': '💻',
+    'graphic-design': '🎨',
+    'video-editing': '🎬',
+    'ai-ml': '🤖',
+    'mobile-apps': '📱',
+    'ui-ux': '✨',
+  };
+
   useEffect(() => {
-    categoryAPI
-      .getAll()
-      .then(res => {
-        const data = res.data;
+    const fetchCategories = async () => {
+      try {
+        const response = await categoryAPI.getAllWithServices();
+        const data = response.data;
         if (data && data.length > 0) {
           const mapped = data.map(c => ({
-            icon: c.iconUrl || '📌',
+            icon: categoryIcons[c.slug] || '📌',
             title: c.name,
             description: c.slug || 'Explore this category',
-            count: 0,
+            count: (c.services && c.services.length) || 0,
           }));
           setApiCategories(mapped);
         }
-      })
-      .catch(() => { });
+      } catch (err) {
+        console.error('Error fetching categories:', err);
+      }
+    };
+    fetchCategories();
   }, []);
 
   useEffect(() => {
-    serviceAPI
-      .getServicesWithOrders()
-      .then(res => {
-        const data = res.data;
-        if (data && data.length > 0) {
-          const mapped = data.map(s => ({
-            id: s.id,
-            title: s.title,
-            description: s.description,
-            image: s.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-            category: s.category?.name || 'Uncategorized',
-            provider: s.serviceProvider?.name || 'Service Provider',
-            providerInitials: (s.serviceProvider?.name || 'SP').split(' ').map(n => n[0]).join(''),
-            rating: 4.5,
-            reviewCount: 0,
-            price: s.price,
-            durationInDays: s.durationInDays,
-            badge: null,
-          }));
-          setApiServices(mapped);
+    const fetchServices = async () => {
+      try {
+        const response = await categoryAPI.getAllWithServices();
+        const categoriesWithServices = response.data;
+        
+        if (categoriesWithServices && categoriesWithServices.length > 0) {
+          const allServices = [];
+          categoriesWithServices.forEach(category => {
+            if (category.services && category.services.length > 0) {
+              category.services.forEach(service => {
+                allServices.push({
+                  id: service.id,
+                  title: service.title,
+                  description: service.description,
+                  image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+                  category: category.name,
+                  provider: 'Loading...',
+                  providerInitials: 'SP',
+                  rating: service.score || 0,
+                  reviewCount: service.reviewCount || 0,
+                  price: service.price,
+                  durationInDays: service.durationInDays,
+                  badge: null,
+                });
+              });
+            }
+          });
+          setApiServices(allServices);
+
+          // Fetch provider names for each service
+          const servicesWithProviders = await Promise.all(
+            allServices.map(async (service) => {
+              try {
+                const detailResponse = await serviceAPI.getById(service.id);
+                const providerName = detailResponse.data?.providerName || 'Service Provider';
+                return {
+                  ...service,
+                  provider: providerName,
+                  providerInitials: providerName.split(' ').map(n => n[0]).join(''),
+                };
+              } catch (err) {
+                return {
+                  ...service,
+                  provider: 'Service Provider',
+                  providerInitials: 'SP',
+                };
+              }
+            })
+          );
+
+          setApiServices(servicesWithProviders);
         }
-      })
-      .catch(() => { });
+      } catch (err) {
+        console.error('Error fetching services:', err);
+      }
+    };
+    fetchServices();
   }, []);
 
   const previewCategories = apiCategories.slice(0, 3);
@@ -125,7 +171,7 @@ const Home = () => {
           <div className="categories-grid">
             {previewCategories.map((cat, index) => (
               <CategoryCard
-                key={cat.title}
+                key={`${cat.title}-${index}`}
                 icon={cat.icon}
                 title={cat.title}
                 description={cat.description}
@@ -164,32 +210,6 @@ const Home = () => {
             <Link to="/services" className="btn btn-secondary">
               View All Services →
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── How It Works ── */}
-      <section className="how-it-works section" id="how-it-works">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-badge">Simple Process</span>
-            <h2 className="section-title">
-              How It <span className="gradient-text">Works</span>
-            </h2>
-            <p className="section-subtitle">
-              Getting started with SkillBridge is easy. Follow these three simple
-              steps to find and hire the perfect professional.
-            </p>
-          </div>
-          <div className="steps-grid">
-            {/* {steps.map((step) => (
-              <div className="step-card" key={step.number}>
-                <div className="step-number">{step.number}</div>
-                <div className="step-icon">{step.icon}</div>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </div>
-            ))} */}
           </div>
         </div>
       </section>

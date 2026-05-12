@@ -12,8 +12,8 @@ using SkillBridge.Data;
 namespace SkillBridge.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260510091639_FixServiceRatingRelation")]
-    partial class FixServiceRatingRelation
+    [Migration("20260511111413_final")]
+    partial class final
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -162,8 +162,8 @@ namespace SkillBridge.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<byte>("Score")
-                        .HasColumnType("tinyint");
+                    b.Property<decimal>("Score")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("ServiceId")
                         .HasColumnType("int");
@@ -209,6 +209,9 @@ namespace SkillBridge.Migrations
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18, 2)");
+
+                    b.Property<decimal?>("Score")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("ServiceProviderId")
                         .HasColumnType("int");

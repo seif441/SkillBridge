@@ -24,42 +24,46 @@ const ServiceDetail = () => {
 
   /**
    * Fetch service details on component mount
-   * Tries direct endpoint first, then falls back to fetching from categories
    */
   useEffect(() => {
     const fetchService = async () => {
       try {
         setLoading(true);
         let serviceData = null;
-        let categoryData = null;
+        let categoryName = 'Uncategorized';
 
-        // First, try the direct service endpoint
+        // Try to fetch service directly
         try {
           const response = await serviceAPI.getById(id);
           serviceData = response.data;
-          
-          // Fetch category details
-          const categoryResponse = await categoryAPI.getById(serviceData.categoryId);
-          categoryData = categoryResponse.data;
         } catch (directErr) {
-          // If direct endpoint fails, fetch from categories (fallback)
-          console.warn('Direct service fetch failed, using category fallback:', directErr.message);
+          // If direct fetch fails, fetch from categories (more reliable)
+          console.warn('Direct service fetch failed, trying category fallback:', directErr.message);
           const categoriesResponse = await categoryAPI.getAllWithServices();
           
-          // Search through all services in all categories
-          for (const category of categoriesResponse.data) {
+          for (const category of categoriesResponse.data || []) {
             if (category.services) {
               const found = category.services.find(s => s.id === parseInt(id));
               if (found) {
                 serviceData = found;
-                categoryData = { name: category.name, id: category.categoryId };
+                categoryName = category.name;
                 break;
               }
             }
           }
-          
-          if (!serviceData) {
-            throw new Error('Service not found in any category');
+        }
+
+        if (!serviceData) {
+          throw new Error('Service not found');
+        }
+
+        // If we didn't get category from fallback, fetch it
+        if (categoryName === 'Uncategorized') {
+          try {
+            const categoryResponse = await categoryAPI.getById(serviceData.categoryId);
+            categoryName = categoryResponse.data?.name || 'Uncategorized';
+          } catch {
+            console.warn('Could not fetch category details');
           }
         }
         
@@ -68,15 +72,15 @@ const ServiceDetail = () => {
           id: serviceData.id,
           title: serviceData.title,
           description: serviceData.description,
-          // ImageBytes field contains the URL string
-          image: serviceData.imageBytes || serviceData.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-          category: categoryData?.name || 'Uncategorized',
+          image: serviceData.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+          category: categoryName,
           provider: serviceData.providerName || 'Service Provider',
           providerInitials: (serviceData.providerName || 'SP').split(' ').map(n => n[0]).join(''),
-          providerEmail: 'contact@provider.com', // TODO: Get from API when available
-          providerPhone: '+1 (555) 000-0000', // TODO: Get from API when available
-          rating: 4.5,
-          reviewCount: 0,
+          providerEmail: serviceData.serviceProvider?.email || 'contact@provider.com',
+          providerPhone: serviceData.serviceProvider?.phone || '+1 (555) 000-0000',
+          portfolioUrl: serviceData.portfolioUrl || null,
+          rating: serviceData.score || 0,
+          reviewCount: serviceData.reviewCount || 0,
           price: serviceData.price,
           durationInDays: serviceData.durationInDays,
           deliveryTime: serviceData.durationInDays ? `${serviceData.durationInDays} days` : 'Negotiable',
@@ -106,6 +110,20 @@ const ServiceDetail = () => {
     const hasHalf = clamped % 1 >= 0.5;
     const empty = 5 - full - (hasHalf ? 1 : 0);
     return '★'.repeat(full) + (hasHalf ? '½' : '') + '☆'.repeat(empty);
+  };
+
+  /**
+   * Handle Get Started button click
+   * Checks if user is logged in, redirects to login if not
+   */
+  const handleGetStarted = () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    // TODO: Open order/request modal
+    console.log('Opening order request form for service:', service.id);
   };
 
   // Loading state
@@ -236,11 +254,13 @@ const ServiceDetail = () => {
 
                 {/* Action Buttons */}
                 <div className="pricing-actions">
-                  <Button variant="primary" size="lg" style={{ width: '100%' }}>
-                    Get Started
-                  </Button>
-                  <Button variant="secondary" size="lg" style={{ width: '100%' }}>
-                    Contact Provider
+                  <Button 
+                    variant="primary" 
+                    size="lg" 
+                    style={{ width: '100%' }}
+                    onClick={handleGetStarted}
+                  >
+                    Request Service
                   </Button>
                 </div>
               </div>
@@ -272,6 +292,14 @@ const ServiceDetail = () => {
                     <span className="contact-icon">📱</span>
                     <a href={`tel:${service.providerPhone}`}>{service.providerPhone}</a>
                   </div>
+                  {service.portfolioUrl && (
+                    <div className="contact-item">
+                      <span className="contact-icon">🔗</span>
+                      <a href={service.portfolioUrl} target="_blank" rel="noopener noreferrer">
+                        View Portfolio
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Provider Stats */}

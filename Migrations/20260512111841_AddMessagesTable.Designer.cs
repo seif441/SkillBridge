@@ -12,8 +12,8 @@ using SkillBridge.Data;
 namespace SkillBridge.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260509142335_intial")]
-    partial class intial
+    [Migration("20260512111841_AddMessagesTable")]
+    partial class AddMessagesTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -120,22 +120,26 @@ namespace SkillBridge.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("(getutcdate())");
 
-                    b.Property<string>("ImageUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
-                    b.Property<int>("RecieverId")
+                    b.Property<int>("OrderId")
                         .HasColumnType("int");
+
+                    b.Property<int>("ReceiverId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SeenAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("SenderId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RecieverId");
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ReceiverId");
 
                     b.HasIndex("SenderId");
 
@@ -162,10 +166,15 @@ namespace SkillBridge.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<byte>("Score")
-                        .HasColumnType("tinyint");
+                    b.Property<decimal>("Score")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
 
                     b.HasIndex(new[] { "OrderId" }, "IX_Ratings_Order");
 
@@ -204,6 +213,9 @@ namespace SkillBridge.Migrations
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18, 2)");
+
+                    b.Property<decimal?>("Score")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("ServiceProviderId")
                         .HasColumnType("int");
@@ -347,9 +359,15 @@ namespace SkillBridge.Migrations
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Message", b =>
                 {
-                    b.HasOne("SkillBridge.Domain.Models.User", "Reciever")
+                    b.HasOne("Order", "Order")
                         .WithMany()
-                        .HasForeignKey("RecieverId")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SkillBridge.Domain.Models.User", "Receiver")
+                        .WithMany()
+                        .HasForeignKey("ReceiverId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -359,7 +377,9 @@ namespace SkillBridge.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Reciever");
+                    b.Navigation("Order");
+
+                    b.Navigation("Receiver");
 
                     b.Navigation("Sender");
                 });
@@ -371,6 +391,10 @@ namespace SkillBridge.Migrations
                         .HasForeignKey("SkillBridge.Domain.Models.Rating", "OrderId")
                         .IsRequired()
                         .HasConstraintName("FK_Ratings_Order");
+
+                    b.HasOne("SkillBridge.Domain.Models.Service", null)
+                        .WithMany("Ratings")
+                        .HasForeignKey("ServiceId");
 
                     b.Navigation("Order");
                 });
@@ -406,6 +430,8 @@ namespace SkillBridge.Migrations
             modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>
                 {
                     b.Navigation("Orders");
+
+                    b.Navigation("Ratings");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Client", b =>

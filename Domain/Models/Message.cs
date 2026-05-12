@@ -5,17 +5,23 @@ namespace SkillBridge.Domain.Models
     public class Message
     {
         public int Id { get; set; }
-        [ForeignKey("Sender")]
+
+        public string Content { get; set; } = string.Empty;
+        public bool IsRead { get; set; } = false;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? SeenAt { get; set; }
+
+        public int OrderId { get; set; }
+        [ForeignKey("OrderId")]
+        public Order Order { get; set; } = null!;
+
         public int SenderId { get; set; }
+        [ForeignKey("SenderId")]
+        public User Sender { get; set; } = null!;
 
-        [ForeignKey("Reciever")]
-        public int RecieverId { get; set; }
-        public string Content { get; set; }
-        public string? ImageUrl { get; set; }
-        public bool IsRead { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public virtual User Sender { get; set; }
-        public virtual User Reciever { get; set; }
 
+        public int ReceiverId { get; set; }
+        [ForeignKey("ReceiverId")]
+        public User Receiver { get; set; } = null!;
     }
 }
