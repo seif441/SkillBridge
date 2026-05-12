@@ -4,8 +4,9 @@
     {
 
         public int OrderID { get; set; }
-        public decimal? Score { get; set; }
+        public int Score { get; set; }
         public string? Comment { get; set; }
+      
 
 
     }

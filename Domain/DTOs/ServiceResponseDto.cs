@@ -11,5 +11,6 @@
         public int DurationInDays { get; set; }
         public int? CategoryId { get; set; }
         public int ServiceProviderId { get; set; }
+        public decimal? AvgScore { get; set; }
     }
 }

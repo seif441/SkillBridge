@@ -10,7 +10,7 @@ namespace SkillBridge.Domain.Interfaces.IService
         Task AcceptOrderAsync(int serviceProviderId, int orderId);
         Task RejectOrderAsync(int serviceProviderId, int orderId);
         Task<DashboardDto> GetProviderDashboardAsync(int providerId);
-        Task CreateServiceAsync(ServiceDto serviceDto);
+        Task<string> CreateServiceAsync(ServiceDto serviceDto);
         Task UpdateServiceAsync(int serviceId, ServiceDto serviceDto);
         Task DeleteServiceAsync(int serviceId);
         Task<List<ResponseServiceDto>> GetServicesByProviderIdAsync(int providerId);

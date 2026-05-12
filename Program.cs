@@ -69,6 +69,10 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IServiceService, ServiceService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IClientService ,ClientService>();
+builder.Services.AddScoped<IRating, RatingService>();
+builder.Services.AddScoped<IRepository<User>, Repository<User>>();
+builder.Services.AddScoped<IAdmin, AdminService>();
+
 
 builder.Services.AddAuthentication(opt =>
 {

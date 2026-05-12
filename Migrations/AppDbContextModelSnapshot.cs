@@ -159,10 +159,10 @@ namespace SkillBridge.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("Score")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
 
-                    b.Property<int?>("ServiceId")
+                    b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -185,6 +185,9 @@ namespace SkillBridge.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("AvgScore")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("CategoryId")
                         .HasColumnType("int");
 
@@ -206,9 +209,6 @@ namespace SkillBridge.Migrations
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18, 2)");
-
-                    b.Property<decimal?>("Score")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("ServiceProviderId")
                         .HasColumnType("int");
@@ -379,7 +379,9 @@ namespace SkillBridge.Migrations
 
                     b.HasOne("SkillBridge.Domain.Models.Service", null)
                         .WithMany("Ratings")
-                        .HasForeignKey("ServiceId");
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Order");
                 });

@@ -6,6 +6,7 @@ using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Models;
 using System.IdentityModel.Tokens.Jwt;
+using System.Reflection.Metadata.Ecma335;
 using System.Security.Claims;
 using System.Text;
 
@@ -35,8 +36,13 @@ namespace SkillBridge.Services
                 Status = SPStatus.Pending
             };
 
+
             var createdUser = await _repo.Register(provider, dto.password);
-            return PrepareAuthResponse(createdUser);
+            return new AuthResponseDto
+            {
+                Message = "Registration submitted successfully. Waiting for admin approval."
+            };
+            
         }
 
         public async Task<AuthResponseDto> RegisterClient(RegisterDto dto)
@@ -56,9 +62,22 @@ namespace SkillBridge.Services
         {
             var user = await _repo.Login(dto.Email.ToLower(), dto.Password);
             if (user == null) return null!;
+            if (user is Provider provider)
+            { 
+                    if (provider.Status == SPStatus.Pending)
+                    {
+                        throw new Exception("Admin needs to accept you first");
+                    }
+                    if (provider.Status == SPStatus.Rejected)
+                    {
+                        throw new Exception("Admin rejected you");
 
+                    }
+                
+            }
             return PrepareAuthResponse(user);
         }
+
 
         private AuthResponseDto PrepareAuthResponse(User user)
         {
@@ -66,7 +85,8 @@ namespace SkillBridge.Services
             {
                 Token = CreateToken(user),
                 Email = user.Email,
-                Role = user.Role.ToString()
+                Role = user.Role.ToString(),
+                Message="logged Succesfully"
             };
         }
 

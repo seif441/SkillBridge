@@ -1,9 +1,29 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.Interfaces.IService;
+using SkillBridge.Domain.Models;
 
 namespace SkillBridge.Controllers
 {
-    public class RatingController : ControllerBase  
+    [Route("api/[controller]")]
+    [ApiController]
+    public class RatingController : ControllerBase
     {
+        private readonly IRating _Rating;
+        public RatingController(IRating rate){
+            _Rating= rate;
+        }
 
+        [HttpGet("AvgScore")]
+        public async Task<IActionResult> CalculateAvgScore(int serviceID)
+        {
+            var result =await _Rating.CalculateAvgScore(serviceID);
+            return Ok(new
+                {
+                    AvgScore=result
+                });
+
+        }
     }
 }

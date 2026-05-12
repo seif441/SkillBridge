@@ -45,45 +45,104 @@ namespace SkillBridge.Controllers
         [Authorize]
         public async Task<IActionResult> AddOrder(int ServiceID, [FromBody] OrderDto order, int ClientID)
         {
+            try {
             await _service.AddOrder(ServiceID, order, ClientID);
             return Ok("Order added successfully");
+        }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpPost("Filter")]
         public async Task<IActionResult> BrowseService([FromBody] FilterDto filteredData)
         {
-            var result = await _service.BrowseService(filteredData);
-            return Ok(result);
+            try
+            {
+                var result = await _service.BrowseService(filteredData);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpPost("Search")]
         public async Task<IActionResult> SearchServices([FromBody] SearchDto Searchkey)
         {
+            try
+            {
                 var result = await _service.SearchServices(Searchkey);
                 return Ok(result);
- 
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
+
         }
 
         [HttpPost("{OrderID}/AddReview")]
         public async Task<IActionResult> AddReview([FromBody] RatingDto Review, int OrderID)
         {
-            await _service.AddReview(Review, OrderID);
-            return Ok("Review made succesfully");
+            try
+            {
+                await _service.AddReview(Review, OrderID);
+                return Ok("Review made succesfully");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
 
         }
 
         [HttpPut("{RatingID}/UpdatetheReview")]
         public async Task<IActionResult> UpdateReview([FromRoute] int RatingID, RatingDto UpdatedReview)
         {
-            await _service.UpdateReview(RatingID, UpdatedReview);
-            return Ok("Updated Succesfully");
+            try
+            {
+                await _service.UpdateReview(RatingID, UpdatedReview);
+                return Ok("Updated Succesfully");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpDelete("{RatingID}/DeletedReview")]
         public async Task<IActionResult> DeleteReview(int RatingID)
         {
-            await _service.DeleteReview(RatingID);
-            return Ok("Deleted Succesfully");
+            try
+            {
+                await _service.DeleteReview(RatingID);
+                return Ok("Deleted Succesfully");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
 

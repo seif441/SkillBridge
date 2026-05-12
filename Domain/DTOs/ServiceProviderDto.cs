@@ -11,6 +11,7 @@ namespace SkillBridge.Domain.DTOs
         public string? PortfolioUrl { get; set; }
         public SPStatus Status { get; set; }
         public ICollection<ServiceDto> Services { get; set; } = new List<ServiceDto>();
-         //public ICollection<RatingDto> Rating { get; set; } = new List<RatingDto>();
+        public ICollection<RatingDto> Rating { get; set; } = new List<RatingDto>();
+        public decimal TotalEarnings { get; set; }
     }
 }

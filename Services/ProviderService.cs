@@ -39,8 +39,9 @@ namespace SkillBridge.Services
 
         }
 
-        public async Task CreateServiceAsync(ServiceDto serviceDto)
+        public async Task<String> CreateServiceAsync(ServiceDto serviceDto)
         {
+            var provider = await _ProviderRepo.GetByIdAsync(serviceDto.ServiceProviderId);
             if (serviceDto == null) throw new ArgumentNullException(nameof(serviceDto));
 
             byte[]? imageBytes = null;
@@ -60,13 +61,14 @@ namespace SkillBridge.Services
                 Description = serviceDto.Description,
                 ImageUrl = imageBytes,
                 Price = serviceDto.Price,
-                Status = serviceDto.Status,
+                Status = ServiceStatus.Pending,
                 DurationInDays = serviceDto.DurationInDays,
                 CategoryId = serviceDto.CategoryId,
                 ServiceProviderId = serviceDto.ServiceProviderId
             };
 
             await _ServiceRepo.AddAsync(service);
+            return "Service created successfully and is waiting for admin approval.";
         }
 
 
@@ -183,11 +185,11 @@ namespace SkillBridge.Services
             service.Title = serviceDto.Title;
             service.Description = serviceDto.Description;
             service.Price = serviceDto.Price;
-            service.Status = serviceDto.Status;
             service.DurationInDays = serviceDto.DurationInDays;
             service.CategoryId = serviceDto.CategoryId;
 
             await _ServiceRepo.UpdateAsync(service);
         }
+
     }
 }

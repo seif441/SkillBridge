@@ -12,7 +12,7 @@ namespace SkillBridge.Domain.Models
         public string Description { get; set; }
         public byte[]? ImageUrl { get; set; }
         public decimal Price { get; set; }
-        public decimal? Score { get; set; }
+        public decimal? AvgScore { get; set; }
         public ServiceStatus Status { get; set; }
         public int DurationInDays { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -25,9 +25,10 @@ namespace SkillBridge.Domain.Models
         [ForeignKey("ServiceProvider")]
         public int ServiceProviderId { get; set; }
         public virtual Category? Category { get; set; }
-
+     
         public ICollection<Rating> Ratings { get; set; }
         public virtual Provider ServiceProvider { get; set; }
         public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
+
     }
 }

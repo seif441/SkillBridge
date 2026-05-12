@@ -1,5 +1,6 @@
 ﻿using SkillBridge.Data;
 using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Models;
@@ -91,6 +92,24 @@ namespace SkillBridge.Services
                 ImageBytes = s.ImageUrl,
                 CategoryId = s.CategoryId,
                 ServiceProviderId = s.ServiceProviderId,
+            }).ToList();
+        }
+
+        public async Task<List<ServiceResponseDto>> GetAllApprovedServices()
+        {
+            var approvedService = await _serviceRepo.GetAllAsyncInclude(s => s.Status == ServiceStatus.Approved , s => s.ServiceProvider);
+            if (approvedService == null)
+            {
+                throw new Exception(" No services found");
+            }
+            return approvedService.Select(s => new ServiceResponseDto
+            {
+                ProviderName = s.ServiceProvider.Name,
+                Title = s.Title,
+                Description = s.Description,
+                Price = s.Price,
+                DurationInDays = s.DurationInDays,
+                CategoryId = s.CategoryId,
             }).ToList();
         }
     }

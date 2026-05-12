@@ -7,7 +7,7 @@ namespace SkillBridge.Domain.Interfaces.IService
     {
 
         Task  AddOrder(int ServiceID, OrderDto order, int ClientID);
-        Task<List<ServiceDto>> BrowseService(FilterDto filteredData);
+        Task<List<ServiceResponseDto>> BrowseService(FilterDto filteredData);
 
         Task<List<ServiceDto>> SearchServices(SearchDto Searchkey);
         Task AddReview (RatingDto Review , int OrderId);

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.DTOs.Auth;
+using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Interfaces.IService;
+using SkillBridge.Domain.Models;
 
 namespace SkillBridge.Controllers
 {
@@ -19,28 +21,58 @@ namespace SkillBridge.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto loginDto)
         {
-            var response = await _authService.Login(loginDto);
-            if (response == null) return Unauthorized("Invalid Email or Password");
+            try
+            {
+                var response = await _authService.Login(loginDto);
+                if (response == null) return Unauthorized("Invalid Email or Password");
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
 
-            return Ok(response);
         }
 
         [HttpPost("register/provider")]
         public async Task<IActionResult> RegisterProvider(ServiceProviderRegisterDTO dto)
         {
+             
             if (await _authService.UserExists(dto.Email)) return BadRequest("Email exists");
+            try
+            {
+                var response = await _authService.RegisterProvider(dto);
+                return Ok(response);
+            }
 
-            var response = await _authService.RegisterProvider(dto);
-            return Ok(response);
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpPost("register/client")]
         public async Task<IActionResult> RegisterClient(RegisterDto dto)
         {
             if (await _authService.UserExists(dto.Email)) return BadRequest("Email exists");
-
-            var response = await _authService.RegisterClient(dto);
-            return Ok(response);
+            try
+            {
+                var response = await _authService.RegisterClient(dto);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
     }
 }

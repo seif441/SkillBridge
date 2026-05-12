@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Humanizer;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SkillBridge.Data;
 using SkillBridge.Domain.DTOs;
@@ -6,6 +7,7 @@ using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
 using SkillBridge.Domain.Models;
+using System.Linq.Expressions;
 using System.Runtime.InteropServices;
 
 namespace SkillBridge.Services
@@ -15,11 +17,13 @@ namespace SkillBridge.Services
         private readonly IRepository<Order> _Order;
         private readonly IRepository<Rating> _Rating;
         private readonly IRepository<Service> _Service;
-        public ClientService(IRepository<Order> Order, IRepository<Rating> Rating, IRepository<Service> Service)
+        private readonly IRepository<User> _User;
+        public ClientService(IRepository<Order> Order, IRepository<Rating> Rating, IRepository<Service> Service, IRepository<User> user)
         {
             _Order = Order;
             _Rating = Rating;
             _Service = Service;
+            _User = user;
         }
         public async Task AddOrder(int ServiceID, OrderDto order, int ClientID)
         {
@@ -28,7 +32,7 @@ namespace SkillBridge.Services
              -check if the service exist or not before creating the order
              ===========================================================*/
             var Service = await _Service.GetByIdAsync(ServiceID);
-            var client = await _Order.GetByIdAsync(ClientID);
+            var client = await _User.GetByIdAsync(ClientID);
 
             /*==========validating the service existance==========*/
             if (Service == null)
@@ -116,57 +120,32 @@ namespace SkillBridge.Services
             /*=========Return the service with min score==================*/
             return minScore;
         }
-
-        public async Task<List<ServiceDto>> BrowseService(FilterDto filteredData)
+        public async Task<List<ServiceResponseDto>> BrowseService(FilterDto filteredData)
         {
+            Expression<Func<Service, bool>>? criteria = s =>
+                (filteredData.CategoryID == null || s.CategoryId == filteredData.CategoryID) &&
+                (filteredData.MaxPrice == null || s.Price <= filteredData.MaxPrice) &&
+                (filteredData.MinPrice == null || s.Price >= filteredData.MinPrice) &&
+                (filteredData.Ratingscore == null || s.Ratings.Any(r => r.Score == filteredData.Ratingscore));
 
-            var query = _Service.GetQueryable();
+            var services = await _Service.GetAllAsyncInclude(
+                criteria,
+                s => s.Ratings,
+                s => s.Category
+            );
 
-
-            if (filteredData.CategoryID != null)
-            {
-                query = query.Where(s => s.CategoryId == filteredData.CategoryID);
-            }
-
-
-            if (filteredData.Ratingscore != null)
-            {
-                query = query.Where(s => s.Ratings.Any(r => r.Score == filteredData.Ratingscore));
-            }
-
-            if (filteredData.MaxPrice != null)
-            {
-                query = query.Where(s => s.Price <= filteredData.MaxPrice);
-            }
-
-            if (filteredData.MinPrice != null)
-            {
-                query = query.Where(s => s.Price >= filteredData.MinPrice);
-            }
-
-            var services = await query.ToListAsync();
-
-            //if (!services.Any())
-            //{
-            //    throw new Exception("No Services Found");
-            //}
-
-            var result = services.Select(s => new ServiceDto
+            return services.Select(s => new ServiceResponseDto
             {
                 Title = s.Title,
                 Description = s.Description,
                 ServiceProviderId = s.ServiceProviderId,
                 CategoryId = s.CategoryId,
                 Price = s.Price,
-                Score = s.Ratings != null && s.Ratings.Any()? s.Ratings.First().Score: 0
+                AvgScore = s.AvgScore
             }).ToList();
-
-            return result;
-
         }
         public async Task<List<ServiceDto>> SearchServices(SearchDto searchKey)
         {
-           
             if (string.IsNullOrWhiteSpace(searchKey.Query))
             {
                 throw new Exception("Searching key is not valid");
@@ -174,19 +153,20 @@ namespace SkillBridge.Services
 
             var searchQuery = searchKey.Query.Trim().ToLower();
 
-            var searchedData = await _Service.GetQueryable()
-                .Where(s => s.Title != null &&
-                            s.Title.ToLower().Contains(searchQuery))
-                .Select(s => new ServiceDto
-                {
-                    Title = s.Title,
-                    Description = s.Description,
-                    Price = s.Price,
-                    ServiceProviderId = s.ServiceProviderId,
-                })
-                .ToListAsync();
+            Expression<Func<Service, bool>> criteria = s =>
+                s.Title != null &&
+                s.Title.ToLower().Contains(searchQuery);
 
-            return searchedData;
+            var services = await _Service.GetAllAsyncInclude(criteria);
+
+            return services.Select(s => new ServiceDto
+            {
+                Title = s.Title,
+                Description = s.Description,
+                CategoryId=s.CategoryId,
+                Price = s.Price,
+                ServiceProviderId = s.ServiceProviderId,
+            }).ToList();
         }
 
 
@@ -203,8 +183,8 @@ namespace SkillBridge.Services
                 throw new Exception("the order must be compeleted first");
             }
 
-                var orderRating = await _Rating.GetQueryable().OfType<Rating>().FirstOrDefaultAsync(r => r.OrderId == OrderID);
-                if (orderRating != null)
+            var orderRating = await _Rating.GetOneAsyncInclude(r => r.OrderId == OrderID);
+            if (orderRating != null)
                 {
                     throw new Exception("cannot add a review");
 
@@ -222,6 +202,7 @@ namespace SkillBridge.Services
                     Score = Review.Score,
                     Comment = Review.Comment,
                     OrderId = OrderID,
+                    ServiceId = order.ServiceId,
                     CreatedAt = DateTime.UtcNow
                 };
                 /* wait for the Rating to be added to the database then make the order*/

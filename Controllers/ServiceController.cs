@@ -20,30 +20,94 @@ namespace SkillBridge.Controllers
         [HttpGet("orders/count")]
         public async Task<IActionResult> GetOrdersCount(int serviceId)
         {
-            var count = await _serviceService.GetOrdersCountAsync(serviceId);
-            return Ok(count);
+            try
+            {
+                var count = await _serviceService.GetOrdersCountAsync(serviceId);
+                return Ok(count);
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [Authorize(Roles = "ServiceProvider")]
         [HttpGet("services-with-orders")]
         public async Task<IActionResult> GetServicesWithOrders()
         {
-            var services = _serviceService.GetServicesWithOrdersAsync;
-            return Ok(services);
+            try
+            {
+                var services = _serviceService.GetServicesWithOrdersAsync;
+                return Ok(services);
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("Service-By-Id/{serviceId}")]
         public async Task<IActionResult> GetServiceById(int serviceId)
         {
-            var service = await _serviceService.GetServiceByIdAsync(serviceId);
-            return Ok(service);
+            try
+            {
+                var service = await _serviceService.GetServiceByIdAsync(serviceId);
+                return Ok(service);
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
         }
 
         [HttpGet("Service-by-category/{categoryId}")]
         public async Task<IActionResult> GetServicesByCategoryId(int categoryId)
         {
-            var services = await _serviceService.GetServicesWithCategoryIdAsync(categoryId);
-            return Ok(services);
+            try
+            {
+                var services = await _serviceService.GetServicesWithCategoryIdAsync(categoryId);
+                return Ok(services);
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet("services")]
+        public async Task<IActionResult> GetAllApprovedServices()
+        {
+
+            try
+            {
+                var approvedServices = await _serviceService.GetAllApprovedServices();
+                return Ok(approvedServices);
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(new
+                {
+                    Message = ex.Message
+                });
+            }
+
         }
     }
 }

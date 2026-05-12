@@ -9,6 +9,7 @@ namespace SkillBridge.Domain.Interfaces.IService
         Task<ServiceResponseDto> GetServiceByIdAsync(int serviceId);
         Task<IEnumerable<ServiceWithOrdersDto>> GetServicesWithOrdersAsync(int providerId);
         Task<IEnumerable<ServiceResponseDto>> GetServicesWithCategoryIdAsync(int categoryId);
+        Task<List<ServiceResponseDto>> GetAllApprovedServices();
 
     }
 }
