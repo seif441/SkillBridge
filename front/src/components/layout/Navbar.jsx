@@ -15,6 +15,18 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  /* Scroll to element when hash changes */
+  useEffect(() => {
+    if (location.hash) {
+      const element = document.querySelector(location.hash);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }, 0);
+      }
+    }
+  }, [location.hash]);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -29,13 +41,19 @@ const Navbar = () => {
   const toggleMenu = () => setIsOpen(!isOpen);
   const closeMenu = () => setIsOpen(false);
 
+  /* Scroll to top when clicking logo */
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeMenu();
+  };
+
   /* Helper to check if a link is the current page */
   const isActive = (path) => location.pathname === path;
 
   return (
     <nav className="navbar" style={scrolled ? { background: 'rgba(255,255,255,0.95)' } : {}}>
       <div className="container">
-        <Link to="/" className="navbar-logo" onClick={closeMenu}>
+        <Link to="/" className="navbar-logo" onClick={scrollToTop}>
           <div className="logo-icon">S</div>
           <span>Skill</span>
           <span>Bridge</span>
@@ -56,8 +74,13 @@ const Navbar = () => {
           >
             Services
           </Link>
-          <a href="/#how-it-works" onClick={closeMenu}>How It Works</a>
-          <a href="/#contact" onClick={closeMenu}>Contact</a>
+          <Link
+            to="/#contact"
+            className={location.hash === '#contact' ? 'nav-active' : ''}
+            onClick={closeMenu}
+          >
+            Contact
+          </Link>
         </div>
 
         <div className={`navbar-actions ${isOpen ? 'open' : ''}`}>
