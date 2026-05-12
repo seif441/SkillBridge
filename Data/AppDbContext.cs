@@ -98,15 +98,15 @@ namespace SkillBridge.Data
             modelBuilder.Entity<Message>(entity =>
             {
                 entity.Property(e => e.Content).HasMaxLength(2000);
-                entity.Property(e => e.ImageUrl).HasMaxLength(500);
                 entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
                 entity.HasOne(m => m.Sender)
                     .WithMany()
                     .HasForeignKey(m => m.SenderId)
                     .OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(m => m.Reciever)
+
+                entity.HasOne(m => m.Receiver)
                     .WithMany()
-                    .HasForeignKey(m => m.RecieverId)
+                    .HasForeignKey(m => m.ReceiverId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
