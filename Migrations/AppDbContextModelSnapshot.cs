@@ -99,6 +99,36 @@ namespace SkillBridge.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("SkillBridge.Domain.Models.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getutcdate())");
+
+                    b.Property<int>("ProviderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProviderId");
+
+                    b.HasIndex("ClientId", "ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Conversations_ClientProvider");
+
+                    b.ToTable("Conversations");
+                });
+
             modelBuilder.Entity("SkillBridge.Domain.Models.Message", b =>
                 {
                     b.Property<int>("Id")
@@ -112,6 +142,9 @@ namespace SkillBridge.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
@@ -119,9 +152,6 @@ namespace SkillBridge.Migrations
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
-
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
 
                     b.Property<int>("ReceiverId")
                         .HasColumnType("int");
@@ -134,7 +164,7 @@ namespace SkillBridge.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderId");
+                    b.HasIndex("ConversationId");
 
                     b.HasIndex("ReceiverId");
 
@@ -354,11 +384,30 @@ namespace SkillBridge.Migrations
                     b.Navigation("Service");
                 });
 
+            modelBuilder.Entity("SkillBridge.Domain.Models.Conversation", b =>
+                {
+                    b.HasOne("SkillBridge.Domain.Models.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SkillBridge.Domain.Models.Provider", "Provider")
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("SkillBridge.Domain.Models.Message", b =>
                 {
-                    b.HasOne("Order", "Order")
-                        .WithMany()
-                        .HasForeignKey("OrderId")
+                    b.HasOne("SkillBridge.Domain.Models.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -374,7 +423,7 @@ namespace SkillBridge.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Order");
+                    b.Navigation("Conversation");
 
                     b.Navigation("Receiver");
 
@@ -424,6 +473,11 @@ namespace SkillBridge.Migrations
             modelBuilder.Entity("SkillBridge.Domain.Models.Category", b =>
                 {
                     b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("SkillBridge.Domain.Models.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("SkillBridge.Domain.Models.Service", b =>

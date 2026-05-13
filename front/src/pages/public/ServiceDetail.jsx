@@ -23,6 +23,7 @@ const ServiceDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [startingChat, setStartingChat] = useState(false);
 
   /**
    * Fetch service details on component mount
@@ -54,6 +55,7 @@ const ServiceDetail = () => {
         // Transform API data to match frontend display format
         const transformedService = {
           id: serviceData.id,
+          serviceProviderId: serviceData.serviceProviderId, // ← needed for chat
           title: serviceData.title,
           description: serviceData.description,
           image: serviceData.imageBytes 
@@ -117,6 +119,23 @@ const ServiceDetail = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  /**
+   * Navigate to chat page with the provider ID.
+   * ChatPage's persistent SignalR connection will call StartConversation.
+   */
+  const handleChat = () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    if (!service?.serviceProviderId) {
+      alert('Provider information not available.');
+      return;
+    }
+    navigate(`/chat?providerId=${service.serviceProviderId}`);
   };
 
   // Loading state
@@ -229,16 +248,24 @@ const ServiceDetail = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pricing-actions">
-                  <Button 
-                    variant="primary" 
-                    size="lg" 
+                <div className="pricing-actions" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <Button
+                    variant="primary"
+                    size="lg"
                     style={{ width: '100%' }}
                     onClick={handleGetStarted}
                     disabled={submitting}
                   >
                     {submitting ? 'Sending Request...' : 'Request Service'}
                   </Button>
+                  <button
+                    className="btn btn-secondary"
+                    style={{ width: '100%' }}
+                    onClick={handleChat}
+                    disabled={startingChat}
+                  >
+                    {startingChat ? 'Starting chat…' : '💬 Chat with Provider'}
+                  </button>
                 </div>
               </div>
 

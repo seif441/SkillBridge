@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SkillBridge.Domain.Models
 {
@@ -11,14 +11,14 @@ namespace SkillBridge.Domain.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? SeenAt { get; set; }
 
-        public int OrderId { get; set; }
-        [ForeignKey("OrderId")]
-        public Order Order { get; set; } = null!;
+        // Replaced OrderId with ConversationId
+        public int ConversationId { get; set; }
+        [ForeignKey("ConversationId")]
+        public Conversation Conversation { get; set; } = null!;
 
         public int SenderId { get; set; }
         [ForeignKey("SenderId")]
         public User Sender { get; set; } = null!;
-
 
         public int ReceiverId { get; set; }
         [ForeignKey("ReceiverId")]

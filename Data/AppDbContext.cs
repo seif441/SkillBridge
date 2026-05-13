@@ -20,6 +20,7 @@ namespace SkillBridge.Data
         public DbSet<Order> Orders { get; set; }
         public DbSet<Rating> Ratings { get; set; }
         public DbSet<Message> Messages { get; set; }
+        public DbSet<Conversation> Conversations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -99,6 +100,7 @@ namespace SkillBridge.Data
             {
                 entity.Property(e => e.Content).HasMaxLength(2000);
                 entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
+
                 entity.HasOne(m => m.Sender)
                     .WithMany()
                     .HasForeignKey(m => m.SenderId)
@@ -107,6 +109,31 @@ namespace SkillBridge.Data
                 entity.HasOne(m => m.Receiver)
                     .WithMany()
                     .HasForeignKey(m => m.ReceiverId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(m => m.Conversation)
+                    .WithMany(c => c.Messages)
+                    .HasForeignKey(m => m.ConversationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Conversation>(entity =>
+            {
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
+
+                // Enforce one conversation per Client-Provider pair
+                entity.HasIndex(e => new { e.ClientId, e.ProviderId })
+                      .IsUnique()
+                      .HasDatabaseName("UQ_Conversations_ClientProvider");
+
+                entity.HasOne(c => c.Client)
+                    .WithMany()
+                    .HasForeignKey(c => c.ClientId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(c => c.Provider)
+                    .WithMany()
+                    .HasForeignKey(c => c.ProviderId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
 

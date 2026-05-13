@@ -12,8 +12,8 @@ using SkillBridge.Data;
 namespace SkillBridge.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260512154543_InitialMigration")]
-    partial class InitialMigration
+    [Migration("20260513022252_initial")]
+    partial class initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -11,6 +11,7 @@ import './styles/cards.css';
 import './styles/services.css';
 import './styles/serviceDetail.css';
 import './styles/filters.css';
+import './styles/chat.css';
 import './styles/responsive.css';
 
 import App from './App.jsx';

@@ -49,21 +49,21 @@ const Services = () => {
           const mappedServices = services.map(service => {
             // Find the category for this service
             const category = categories.find(c => c.id === service.categoryId);
-            
+
             return {
               id: service.id,
               title: service.title,
               description: service.description,
-              image: service.imageBytes 
-                ? `data:image/jpeg;base64,${service.imageBytes}` 
+              image: service.imageBytes
+                ? `data:image/jpeg;base64,${service.imageBytes}`
                 : 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
               category: category ? category.name : 'Uncategorized',
               provider: service.providerName || 'Service Provider',
-              providerInitials: service.providerName 
+              providerInitials: service.providerName
                 ? service.providerName.split(' ').map(n => n[0]).join('')
                 : 'SP',
               rating: service.avgScore || 0,
-              
+
               price: service.price,
               durationInDays: service.durationInDays,
               badge: null,
@@ -85,7 +85,7 @@ const Services = () => {
   }, [searchQuery, selectedCategory, priceRange, minRating, sortBy]);
 
   /* ── Filtering (memoized to prevent unnecessary recalculations) ── */
-  const filteredServices = useMemo(() => 
+  const filteredServices = useMemo(() =>
     apiServices
       .filter(service => {
         const q = searchQuery.toLowerCase().trim();
@@ -132,7 +132,7 @@ const Services = () => {
             return b.price - a.price;
           case 'newest':
             return b.id - a.id;
-          
+
             return b.reviewCount - a.reviewCount;
         }
       }),
@@ -209,7 +209,7 @@ const Services = () => {
                   setSelectedCategory('');
                   setPriceRange('');
                   setMinRating('');
-                  
+
                 }}
               >
                 Clear All Filters

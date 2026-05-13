@@ -64,6 +64,10 @@ builder.Services.AddScoped<IRepository<Provider>, Repository<Provider>>();
 builder.Services.AddScoped<IRepository<Rating>, Repository<Rating>>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IRepository<Message>, Repository<Message>>();
+builder.Services.AddScoped<IRepository<Conversation>, Repository<Conversation>>();
+
+//Conversation / Chat
+builder.Services.AddScoped<IConversationService, ConversationService>();
 //Services
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProviderService, ProviderService>();
