@@ -128,7 +128,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAll",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5137") // frontend port
+            policy.WithOrigins("http://localhost:5173") // frontend port
                    .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();

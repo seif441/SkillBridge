@@ -53,6 +53,7 @@ export const categoryAPI = {
 
 // Service API calls
 export const serviceAPI = {
+  getAll: () => apiClient.get('/api/Service/services'),
   getById: (serviceId) => apiClient.get(`/api/Service/Service-By-Id/${serviceId}`),
   getByCategory: (categoryId) => apiClient.get(`/api/Service/Service-by-category/${categoryId}`),
   getOrdersCount: (serviceId) => apiClient.get('/api/Service/orders/count', { params: { serviceId } }),

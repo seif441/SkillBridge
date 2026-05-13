@@ -24,84 +24,63 @@ const Home = () => {
   };
 
   useEffect(() => {
-    const fetchCategories = async () => {
+    const fetchData = async () => {
       try {
-        const response = await categoryAPI.getAll();
-        const data = response.data;
-        if (data && data.length > 0) {
-          const mapped = data.map(c => ({
+        // Fetch categories and services in parallel
+        const [categoriesResponse, servicesResponse] = await Promise.all([
+          categoryAPI.getAll(),
+          serviceAPI.getAll()
+        ]);
+
+        const categories = categoriesResponse.data;
+        const services = servicesResponse.data;
+
+        // Map categories with service counts
+        if (categories && categories.length > 0) {
+          const mapped = categories.map(c => ({
             icon: categoryIcons[c.slug] || '📌',
             title: c.name,
             description: c.slug || 'Explore this category',
-            count: (c.services && c.services.length) || 0,
+            count: services.filter(s => s.categoryId === c.id).length,
           }));
           setApiCategories(mapped);
         }
-      } catch (err) {
-        console.error('Error fetching categories:', err);
-      }
-    };
-    fetchCategories();
-  }, []);
 
-  useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        const response = await categoryAPI.getAllWithServices();
-        const categoriesWithServices = response.data;
-        
-        if (categoriesWithServices && categoriesWithServices.length > 0) {
-          const allServices = [];
-          categoriesWithServices.forEach(category => {
-            if (category.services && category.services.length > 0) {
-              category.services.forEach(service => {
-                allServices.push({
-                  id: service.id,
-                  title: service.title,
-                  description: service.description,
-                  image: service.imageUrl || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-                  category: category.name,
-                  provider: 'Loading...',
-                  providerInitials: 'SP',
-                  rating: service.score || 0,
-                  reviewCount: service.reviewCount || 0,
-                  price: service.price,
-                  durationInDays: service.durationInDays,
-                  badge: null,
-                });
-              });
-            }
+        // Map services with category names
+        if (services && services.length > 0) {
+          const mapped = services.map((service) => {
+            // Find category name for this service
+            const category = categories.find(c => c.id === service.categoryId);
+            
+            return {
+              id: service.id,
+              title: service.title,
+              description: service.description,
+              image: service.imageBytes
+                ? `data:image/jpeg;base64,${service.imageBytes}`
+                : 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+              category: category ? category.name : 'General',
+              provider: service.providerName || 'Service Provider',
+              providerInitials: (service.providerName || 'SP')
+                .split(' ')
+                .map((n) => n[0])
+                .join(''),
+              rating: service.avgScore || 0,
+              reviewCount: service.reviewCount || 0,
+              price: service.price,
+              durationInDays: service.durationInDays,
+              badge: null,
+            };
           });
-          setApiServices(allServices);
 
-          // Fetch provider names for each service
-          const servicesWithProviders = await Promise.all(
-            allServices.map(async (service) => {
-              try {
-                const detailResponse = await serviceAPI.getById(service.id);
-                const providerName = detailResponse.data?.providerName || 'Service Provider';
-                return {
-                  ...service,
-                  provider: providerName,
-                  providerInitials: providerName.split(' ').map(n => n[0]).join(''),
-                };
-              } catch (err) {
-                return {
-                  ...service,
-                  provider: 'Service Provider',
-                  providerInitials: 'SP',
-                };
-              }
-            })
-          );
-
-          setApiServices(servicesWithProviders);
+          setApiServices(mapped);
         }
       } catch (err) {
-        console.error('Error fetching services:', err);
+        console.error('Error fetching data:', err);
       }
     };
-    fetchServices();
+
+    fetchData();
   }, []);
 
   const previewCategories = apiCategories.slice(0, 3);

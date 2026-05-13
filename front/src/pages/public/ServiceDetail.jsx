@@ -31,41 +31,23 @@ const ServiceDetail = () => {
     const fetchService = async () => {
       try {
         setLoading(true);
-        let serviceData = null;
-        let categoryName = 'Uncategorized';
-
-        // Try to fetch service directly
-        try {
-          const response = await serviceAPI.getById(id);
-          serviceData = response.data;
-        } catch (directErr) {
-          // If direct fetch fails, fetch from categories (more reliable)
-          console.warn('Direct service fetch failed, trying category fallback:', directErr.message);
-          const categoriesResponse = await categoryAPI.getAllWithServices();
-          
-          for (const category of categoriesResponse.data || []) {
-            if (category.services) {
-              const found = category.services.find(s => s.id === parseInt(id));
-              if (found) {
-                serviceData = found;
-                categoryName = category.name;
-                break;
-              }
-            }
-          }
-        }
+        
+        // Fetch service by ID
+        const serviceResponse = await serviceAPI.getById(id);
+        const serviceData = serviceResponse.data;
 
         if (!serviceData) {
           throw new Error('Service not found');
         }
 
-        // If we didn't get category from fallback, fetch it
-        if (categoryName === 'Uncategorized') {
+        // Fetch category name
+        let categoryName = 'Uncategorized';
+        if (serviceData.categoryId) {
           try {
             const categoryResponse = await categoryAPI.getById(serviceData.categoryId);
             categoryName = categoryResponse.data?.name || 'Uncategorized';
-          } catch {
-            console.warn('Could not fetch category details');
+          } catch (err) {
+            console.warn('Could not fetch category details:', err);
           }
         }
         
@@ -83,8 +65,8 @@ const ServiceDetail = () => {
           providerEmail: serviceData.serviceProvider?.email || 'contact@provider.com',
           providerPhone: serviceData.serviceProvider?.phone || '+1 (555) 000-0000',
           portfolioUrl: serviceData.portfolioUrl || null,
-          rating: serviceData.score || 0,
-          reviewCount: serviceData.reviewCount || 0,
+          rating: serviceData.AvgScore || 0,
+          
           price: serviceData.price,
           durationInDays: serviceData.durationInDays,
           deliveryTime: serviceData.durationInDays ? `${serviceData.durationInDays} days` : 'Negotiable',
@@ -134,7 +116,7 @@ const ServiceDetail = () => {
       const clientId = decoded.nameid || decoded.sub;
       
       if (!clientId) {
-        alert(' Unable to identify user. Please log in again.');
+        alert('Unable to identify user. Please log in again.');
         return;
       }
 
@@ -143,10 +125,10 @@ const ServiceDetail = () => {
         deadline: null,
       });
 
-      alert(' Request sent to provider.');
+      alert('Request sent to provider.');
     } catch (err) {
       console.error('Error sending request:', err);
-      alert(' Failed to send request. Please try again.');
+      alert('Failed to send request. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -223,12 +205,12 @@ const ServiceDetail = () => {
               <div className="service-detail-header">
                 <h1 className="service-detail-title">{service.title}</h1>
                 
-                {/* Rating and Review Info */}
+                {/* Rating */}
                 <div className="service-detail-meta">
                   <div className="service-detail-rating">
                     <span className="stars">{renderStars(service.rating)}</span>
                     <span className="rating-value">
-                      {service.rating} ({service.reviewCount} reviews)
+                      {service.rating} 
                     </span>
                   </div>
                 </div>

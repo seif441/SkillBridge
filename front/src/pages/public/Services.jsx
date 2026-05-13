@@ -22,73 +22,61 @@ const Services = () => {
   const [apiServices, setApiServices] = useState([]);
 
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchData = async () => {
       try {
-        const response = await categoryAPI.getAllWithServices();
-        const categoriesWithServices = response.data;
-        
-        if (categoriesWithServices && categoriesWithServices.length > 0) {
-          const mapped = categoriesWithServices.map(c => ({
+        // Fetch categories and services in parallel
+        const [categoriesResponse, servicesResponse] = await Promise.all([
+          categoryAPI.getAll(),
+          serviceAPI.getAll()
+        ]);
+
+        const categories = categoriesResponse.data;
+        const services = servicesResponse.data;
+
+        // Map categories
+        if (categories && categories.length > 0) {
+          const mapped = categories.map(c => ({
             icon: c.iconUrl || '📌',
             title: c.name,
             description: c.slug || 'Explore this category',
-            count: (c.services && c.services.length) || 0,
+            count: services.filter(s => s.categoryId === c.id).length,
           }));
           setApiCategories(mapped);
+        }
 
-          const allServices = [];
-          categoriesWithServices.forEach(category => {
-            if (category.services && category.services.length > 0) {
-              category.services.forEach(service => {
-                allServices.push({
-                  id: service.id,
-                  title: service.title,
-                  description: service.description,
-                  image: service.imageBytes 
-                    ? `data:image/jpeg;base64,${service.imageBytes}` 
-                    : 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
-                  category: category.name,
-                  provider: 'Loading...',
-                  providerInitials: 'SP',
-                  rating: service.score || 0,
-                  reviewCount: service.reviewCount || 0,
-                  price: service.price,
-                  durationInDays: service.durationInDays,
-                  badge: null,
-                });
-              });
-            }
+        // Map services
+        if (services && services.length > 0) {
+          const mappedServices = services.map(service => {
+            // Find the category for this service
+            const category = categories.find(c => c.id === service.categoryId);
+            
+            return {
+              id: service.id,
+              title: service.title,
+              description: service.description,
+              image: service.imageBytes 
+                ? `data:image/jpeg;base64,${service.imageBytes}` 
+                : 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop',
+              category: category ? category.name : 'Uncategorized',
+              provider: service.providerName || 'Service Provider',
+              providerInitials: service.providerName 
+                ? service.providerName.split(' ').map(n => n[0]).join('')
+                : 'SP',
+              rating: service.avgScore || 0,
+              reviewCount: service.reviewCount || 0,
+              price: service.price,
+              durationInDays: service.durationInDays,
+              badge: null,
+            };
           });
-          setApiServices(allServices);
 
-          // Fetch provider names for each service
-          const servicesWithProviders = await Promise.all(
-            allServices.map(async (service) => {
-              try {
-                const detailResponse = await serviceAPI.getById(service.id);
-                const providerName = detailResponse.data?.providerName || 'Service Provider';
-                return {
-                  ...service,
-                  provider: providerName,
-                  providerInitials: providerName.split(' ').map(n => n[0]).join(''),
-                };
-              } catch (err) {
-                return {
-                  ...service,
-                  provider: 'Service Provider',
-                  providerInitials: 'SP',
-                };
-              }
-            })
-          );
-
-          setApiServices(servicesWithProviders);
+          setApiServices(mappedServices);
         }
       } catch (error) {
-        console.error('Error fetching services:', error);
+        console.error('Error fetching data:', error);
       }
     };
-    fetchServices();
+    fetchData();
   }, []);
 
   /* Reset to page 1 when any filter changes */
@@ -120,7 +108,17 @@ const Services = () => {
           }
         }
 
-        const matchesRating = !minRating || service.rating >= parseFloat(minRating);
+        let matchesRating = true;
+        if (minRating) {
+          if (minRating.includes('-')) {
+            // Handle range like "3-4"
+            const [min, max] = minRating.split('-').map(Number);
+            matchesRating = service.rating >= min && service.rating <= max;
+          } else {
+            // Handle single value like "5"
+            matchesRating = service.rating >= parseFloat(minRating);
+          }
+        }
 
         return matchesQuery && matchesCategory && matchesPrice && matchesRating;
       })
@@ -212,7 +210,7 @@ const Services = () => {
                   setSelectedCategory('');
                   setPriceRange('');
                   setMinRating('');
-                  setSortBy('popular');
+                  
                 }}
               >
                 Clear All Filters
