@@ -65,8 +65,6 @@ const ServiceDetail = () => {
           providerEmail: serviceData.serviceProvider?.email || 'contact@provider.com',
           providerPhone: serviceData.serviceProvider?.phone || '+1 (555) 000-0000',
           portfolioUrl: serviceData.portfolioUrl || null,
-          rating: serviceData.AvgScore || 0,
-          
           price: serviceData.price,
           durationInDays: serviceData.durationInDays,
           deliveryTime: serviceData.durationInDays ? `${serviceData.durationInDays} days` : 'Negotiable',
@@ -84,19 +82,6 @@ const ServiceDetail = () => {
 
     fetchService();
   }, [id]);
-
-  /**
-   * Render star rating with full and half stars
-   * @param {number} value - Rating value (0-5)
-   * @returns {string} Stars string with proper counts
-   */
-  const renderStars = (value) => {
-    const clamped = Math.min(Math.max(value, 0), 5);
-    const full = Math.floor(clamped);
-    const hasHalf = clamped % 1 >= 0.5;
-    const empty = 5 - full - (hasHalf ? 1 : 0);
-    return '★'.repeat(full) + (hasHalf ? '½' : '') + '☆'.repeat(empty);
-  };
 
   /**
    * Handle Request Service button click
@@ -201,19 +186,9 @@ const ServiceDetail = () => {
                 </div>
               </div>
 
-              {/* Service Title and Basic Info */}
+              {/* Service Title */}
               <div className="service-detail-header">
                 <h1 className="service-detail-title">{service.title}</h1>
-                
-                {/* Rating */}
-                <div className="service-detail-meta">
-                  <div className="service-detail-rating">
-                    <span className="stars">{renderStars(service.rating)}</span>
-                    <span className="rating-value">
-                      {service.rating} 
-                    </span>
-                  </div>
-                </div>
               </div>
 
               {/* Service Description */}
@@ -251,13 +226,6 @@ const ServiceDetail = () => {
                       <p className="detail-value">{service.deliveryTime}</p>
                     </div>
                   </div>
-                  <div className="pricing-detail-item">
-                    <span className="detail-icon">⭐</span>
-                    <div className="detail-text">
-                      <p className="detail-label">Rating</p>
-                      <p className="detail-value">{service.rating} / 5</p>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Action Buttons */}
@@ -285,9 +253,6 @@ const ServiceDetail = () => {
                   </div>
                   <div className="provider-info">
                     <h4>{service.provider}</h4>
-                    <p className="provider-rating">
-                      {renderStars(service.rating)} {service.rating}
-                    </p>
                   </div>
                 </div>
 

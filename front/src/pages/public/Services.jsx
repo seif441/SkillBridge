@@ -63,7 +63,7 @@ const Services = () => {
                 ? service.providerName.split(' ').map(n => n[0]).join('')
                 : 'SP',
               rating: service.avgScore || 0,
-              reviewCount: service.reviewCount || 0,
+              
               price: service.price,
               durationInDays: service.durationInDays,
               badge: null,
@@ -132,8 +132,7 @@ const Services = () => {
             return b.price - a.price;
           case 'newest':
             return b.id - a.id;
-          case 'popular':
-          default:
+          
             return b.reviewCount - a.reviewCount;
         }
       }),

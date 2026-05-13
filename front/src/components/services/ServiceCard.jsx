@@ -68,7 +68,7 @@ const ServiceCard = ({ service }) => {
           <div className="service-card-rating">
             {renderStars(rating)}{' '}
             <span>
-              {rating} ({reviewCount})
+              {rating} 
             </span>
           </div>
           <div className="service-card-price">
