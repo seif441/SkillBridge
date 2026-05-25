@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Button from '../common/Button';
+import { useNavigate } from 'react-router-dom';
+
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -84,10 +87,10 @@ const Navbar = () => {
         </div>
 
         <div className={`navbar-actions ${isOpen ? 'open' : ''}`}>
-          <Button variant="ghost" size="sm" href="/login">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
             Log In
           </Button>
-          <Button variant="primary" size="sm" href="/register">
+          <Button variant="primary" size="sm" onClick={() => navigate('/register')}>
             Register
           </Button>
         </div>

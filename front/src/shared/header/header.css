@@ -1,0 +1,75 @@
+.logo{
+  font-size: 24px;
+  font-weight: bold;
+  color: #05275b;
+  font-style: italic;
+  margin-left: 10px;
+  padding-right: 10px;
+}
+
+.navbar .nav-link {
+  color:#05275b !important;
+  font-weight: 500;
+  transition: 0.3s;
+  text-decoration: none;
+}
+
+.navbar .nav-link:hover:hover {
+  color: #004cbd !important;
+  text-decoration: underline;
+
+}
+
+.navbar .dropdown-menu{
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color:#05275b6c;
+}
+
+.navbar .dropdown-item {
+  color:#0c1a49 !important;
+  font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+
+
+.nav-icon {
+  color: #0a0a4ac1;
+  font-size: 20px;
+  transition: 0.3s;
+}
+
+.nav-icon:hover {
+  color: #0d6efd;
+}
+
+.profile-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.profile-img:hover {
+  transform: scale(1.08);
+}
+
+.login-btn {
+  background:#05275b;
+  color: white !important;
+  padding: 8px 25px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: 0.3s;
+  border: none;
+  margin-right: 15px;
+  font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+
+
+}
+
+.login-btn:hover {
+  background: #0e3e85;
+  transform: translateY(-2px);
+  color: white !important;
+}

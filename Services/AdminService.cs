@@ -1,4 +1,4 @@
-﻿using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Interfaces.IRepository;
 using SkillBridge.Domain.Interfaces.IService;
@@ -97,20 +97,17 @@ namespace SkillBridge.Services
 
             return providers.Select(p => new ServiceProviderDto
             {
-                //Bio = p.Bio,
-                //PortfolioUrl = p.PortfolioUrl,
+                Id = p.ID,
                 TotalEarnings = p.TotalEarnings,
                 Name = p.Name,
                 CreatedAt = p.CreatedAt,
-                Email =p.Email,
-                ID=p.ID,
+                Email = p.Email,
+                Status = p.Status,
 
                 Services = p.Services?.Select(s => new ServiceDto
                 {
                     Description = s.Description,
                     Price = s.Price,
-                    //Status = s.Status
-
                 }).ToList() ?? new List<ServiceDto>(),
 
                 Rating = p.Services?
@@ -120,8 +117,6 @@ namespace SkillBridge.Services
                         Comment = r.Comment,
                         Score = r.Score
                     }).ToList() ?? new List<RatingDto>(),
-
-                Status = p.Status
 
             }).ToList();
         }
@@ -148,12 +143,13 @@ namespace SkillBridge.Services
         public async Task<List<ServiceProviderDto>> GetProvidersByStatus(SPStatus state)
         {
             var providers = await _serviceProvider.GetAllAsyncInclude(
-                   p => p.Status == state,
-                   p => p.Services
-               );
+                p => p.Status == state,
+                p => p.Services
+            );
 
             return providers.Select(p => new ServiceProviderDto
             {
+                Id = p.ID,
                 Bio = p.Bio,
                 PortfolioUrl = p.PortfolioUrl,
                 TotalEarnings = p.TotalEarnings,
@@ -164,7 +160,6 @@ namespace SkillBridge.Services
                 {
                     Description = s.Description,
                     Price = s.Price,
-                    //Status = s.Status
                 }).ToList() ?? new List<ServiceDto>(),
                 Rating = p.Services?
                     .SelectMany(s => s.Ratings ?? new List<Rating>())
@@ -175,24 +170,26 @@ namespace SkillBridge.Services
                     }).ToList() ?? new List<RatingDto>(),
                 Status = p.Status
             }).ToList();
-
         }
 
-        public async Task<List<ServiceDto>> GetServiceByStatus(ServiceStatus state)
+        public async Task<List<ServiceResponseDto>> GetServiceByStatus(ServiceStatus state)
         {
             var services = await _service.GetAllAsyncInclude(
-         s => s.Status == state,
-         s => s.Ratings
-         );
+                s => s.Status == state,
+                s => s.Ratings
+            );
 
-            return services.Select(s => new ServiceDto
+            return services.Select(s => new ServiceResponseDto
             {
-                Title=s.Title,
-                CategoryId=s.CategoryId,
-                ServiceProviderId=s.ServiceProviderId,
+                Id = s.Id,
+                Title = s.Title,
                 Description = s.Description,
                 Price = s.Price,
-                //Status = s.Status
+                DurationInDays = s.DurationInDays,
+                CategoryId = s.CategoryId,
+                ServiceProviderId = s.ServiceProviderId,
+                ImageBytes = s.ImageUrl,
+                AvgScore = s.AvgScore
             }).ToList();
         }
 

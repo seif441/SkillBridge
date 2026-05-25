@@ -1,4 +1,4 @@
-﻿using SkillBridge.Domain.Enums;
+using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Models;
 using System.ComponentModel.DataAnnotations;
 
@@ -16,6 +16,6 @@ namespace SkillBridge.Domain.DTOs
         public string Name { get; internal set; }
         public DateTime CreatedAt { get; internal set; }
         public string Email { get; internal set; }
-        public int ID { get; set; }
+        public int Id { get; set; }
     }
 }

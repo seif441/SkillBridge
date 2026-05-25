@@ -1,0 +1,147 @@
+.sidebar {
+  width: 280px;
+  height: 550px;
+  background-color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  color: #313131;
+  position: fixed;
+  margin-top: 40px;
+  border-radius: 15px;
+  margin-left: 20px;
+ 
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.menu {
+  list-style: none;
+  padding: 0;
+}
+
+.menu li {
+  margin-bottom: 15px;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #313131;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.menu a:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.custom-dropdown {
+  width: 100%;
+}
+.category{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-left: 10px;
+    margin-bottom: 5px;
+}
+
+.dropdown-btn {
+  width: 100%;
+  background: #24167a;
+  color: white;
+  border: none;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 16px;
+  text-align: left;
+  transition: 0.3s;
+}
+
+.dropdown-btn:hover {
+  background: #3120a5;
+}
+
+.custom-menu {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 10px;
+  margin-top: 10px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.custom-menu .dropdown-item {
+  padding: 12px 15px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.custom-menu .dropdown-item:hover {
+  background: #f3f0ff;
+  color: #24167a;
+}
+
+
+
+.filter-title {
+  font-size: 16px;
+  margin-bottom: 20px;
+  color: #222;
+}
+
+.rating-option {
+  display: flex;
+  align-items: center;
+}
+
+.rating-option input {
+  width: 16px;
+  height: 26px;
+  margin-right: 10px;
+  cursor: pointer;
+  accent-color: #24167a;
+}
+
+.rating-option label {
+  font-size: 20px;
+  color: #24167a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rating-option span {
+  font-size: 20px;
+  color: #444;
+}
+
+.apply-btn {
+  margin-top: 30px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 14px;
+  background: #24167a;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.apply-btn:hover {
+  opacity: 0.9;
+}

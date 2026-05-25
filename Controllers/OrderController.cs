@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SkillBridge.Domain.Interfaces.IService;
 
@@ -64,6 +64,7 @@ namespace SkillBridge.Controllers
         }
         
         [HttpGet("GetOrdersByServiceId/{serviceId}")]
+        [Microsoft.AspNetCore.Authorization.Authorize]
         public async Task<IActionResult> GetOrdersByServiceId(int serviceId)
         {
             try

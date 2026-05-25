@@ -1,0 +1,232 @@
+.register-page {
+  font-family: Inter, sans-serif;
+  background: #faf8ff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* MAIN */
+.register-main {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  padding: 40px;
+  flex-wrap: wrap;
+}
+
+/* LEFT */
+.left-section {
+  max-width: 500px;
+}
+
+.left-section h1 {
+  font-size: 32px;
+  color: #1a146b;
+  font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+.left-section p {
+  color: gray;
+  margin: 10px 0;
+  font-size: 14px;
+  text-align: justify;
+
+}
+
+.image-box img {
+  border-radius: 10px;
+  justify-content: center;
+  width: 500px;
+  height: 450px;
+ 
+}
+
+.quote-box {
+  margin-top: 10px;
+  padding: 15px;
+  background: white;
+  border-radius: 10px;
+}
+
+/* RIGHT */
+.right-section {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  width: 450px;
+  height: 680px;
+}
+
+.right-section h2 {
+  margin-bottom: 5px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 30px;
+  color: #1a146b;
+}
+
+.text {
+  color: gray;
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 13px;
+}
+
+
+/* USER TYPE */
+.user-type {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+
+.card {
+  flex: 1;
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.card input {
+  display: none;
+}
+
+.user-type {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.role-card {
+  flex: 1;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.3s;
+  background: #fff;
+  height: 100px;
+}
+
+.role-card:hover {
+  transform: translateY(-3px);
+}
+
+.role-card.active {
+  border-color: #1a146b;
+  background: #eef0ff;
+}
+
+.role-icon {
+  font-size: 20px;
+  color: #1a146b;
+  margin-bottom: 8px;
+}
+.role-type {
+  font-size: 16px;
+  font-weight: bold;
+  color: #1a146b;
+  margin-bottom: 5px;
+}
+
+.role-text {
+  font-size: 13px;
+  color: gray;
+}
+
+
+/* FORM */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.hint {
+  font-size: 12px;
+  color: gray;
+}
+
+.terms {
+  font-size: 13px;
+}
+
+.register-btn {
+  background: #1a146b;
+  width: 100%;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.register-btn:hover {
+  background: #120f4a;
+}
+
+.login-link {
+  margin-top: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* FOOTER */
+.register-footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: auto;
+  background: #eee;
+}
+
+.image-upload-box {
+  margin-top: 15px;
+}
+
+.image-upload-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  background:  #0b5dd72c;
+  transition: 0.3s ease;
+}
+
+
+.upload-icon {
+  font-size: 22px;
+  color:gray;
+}
+
+.upload-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-text {
+  font-weight: 600;
+  color:gray;
+}
+
+.sub-text {
+  font-size: 16px;
+  color:gray;
+}
+
+.hidden-input {
+  display: none;
+}

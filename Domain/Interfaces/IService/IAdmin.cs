@@ -1,4 +1,4 @@
-﻿using SkillBridge.Domain.DTOs;
+using SkillBridge.Domain.DTOs;
 using SkillBridge.Domain.Enums;
 using SkillBridge.Domain.Models;
 
@@ -18,7 +18,7 @@ namespace SkillBridge.Domain.Interfaces.IService
         Task<List<ServiceResponseDto>> GetALLServices();
 
         Task<List<ServiceProviderDto>> GetProvidersByStatus(SPStatus state);
-        Task<List<ServiceDto>> GetServiceByStatus(ServiceStatus state);
+        Task<List<ServiceResponseDto>> GetServiceByStatus(ServiceStatus state);
 
 
     }

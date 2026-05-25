@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router-dom';
 
 /* ── Styles — ordered: global first, then components, then responsive last ── */
 import './styles/global.css';
@@ -14,10 +15,10 @@ import './styles/filters.css';
 import './styles/chat.css';
 import './styles/responsive.css';
 
-import App from './App.jsx';
+import { routes } from './routes.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={routes} />
   </StrictMode>,
 );

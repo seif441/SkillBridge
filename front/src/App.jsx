@@ -1,40 +1,12 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Home from './pages/public/Home';
-import Categories from './pages/public/Categories';
-import Services from './pages/public/Services';
-import ServiceDetail from './pages/public/ServiceDetail';
-import ChatPage from './pages/client/ChatPage';
+import { Outlet } from 'react-router-dom';
 
 /**
- * App Component
- *
- * Main application router configuration
- * Routes:
- *   / - Home page
- *   /categories - Browse all service categories
- *   /services - Browse all services with filters
- *   /services/:id - View detailed information about a specific service
- *   /chat - Real-time chat (authenticated clients)
+ * App — Root layout shell.
+ * All child routes defined in routes.jsx are rendered via <Outlet />.
+ * Each page manages its own Navbar and Footer.
  */
 function App() {
-  return (
-    <Router>
-      <Routes>
-        {/* Main Pages */}
-        <Route path="/" element={<Home />} />
-        <Route path="/categories" element={<Categories />} />
-
-        {/* Services Routes */}
-        <Route path="/services" element={<Services />} />
-        <Route path="/services/:id" element={<ServiceDetail />} />
-
-        {/* Chat */}
-        <Route path="/chat" element={<ChatPage />} />
-      </Routes>
-    </Router>
-  );
+  return <Outlet />;
 }
 
 export default App;
-

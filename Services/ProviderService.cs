@@ -145,12 +145,11 @@ namespace SkillBridge.Services
             );
 
             if (!services.Any())
-                throw new ArgumentException(
-                    $"No services found for provider with ID {serviceProviderId}."
-                );
+                return new List<ResponseServiceDto>();
 
             return services.Select(service => new ResponseServiceDto
             {
+                Id = service.Id,
                 Title = service.Title,
                 Description = service.Description,
                 ImageBytes = service.ImageUrl,
@@ -159,7 +158,6 @@ namespace SkillBridge.Services
                 DurationInDays = service.DurationInDays,
                 CategoryId = service.CategoryId,
                 ServiceProviderId = service.ServiceProviderId
-
             }).ToList();
         }
 
